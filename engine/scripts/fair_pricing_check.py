@@ -1,6 +1,7 @@
 """Rebuild the Fair Pricing trades from a saved run with separate, simpler code and compare them with the engine's.
 
-Usage: python -m scripts.fair_pricing_check RUN_ID   (default settings only: evaluation bracket, both signals, morning)
+Usage: python -m scripts.fair_pricing_check RUN_ID   (evaluation bracket, both signals, morning, and an
+account that never runs out of margin)
 """
 
 from __future__ import annotations
@@ -85,7 +86,7 @@ def main(run_id: str) -> None:
     cfg, inst = report["config"], report["instruments"]["USTEC"]
     b = store.load_bars(run_id, "USTEC", "1m")
     slip = inst["slippage"] * b.open / inst["ref_price"]
-    spread = np.where(np.isnan(b.spread), inst["spread"] * b.open / inst["ref_price"], b.spread)
+    spread = np.where(b.spread > 0, b.spread, inst["spread"] * b.open / inst["ref_price"])
     mine = [t for t in rebuild(b.open, b.high, b.low, b.close, b.day, b.minute, spread, slip, cfg["params"])
             if b.ts[t[0]] >= np.datetime64(cfg["start"]).astype("datetime64[ns]").astype(np.int64)]
     theirs = [(int(np.searchsorted(b.ts, t["entry_ts"])), t["side"], t["entry_price"], int(np.searchsorted(b.ts, t["exit_ts"])),

@@ -38,7 +38,9 @@ if (process.argv.includes('--test')) {
 } else {
   run(
     python,
-    ['-m', 'uvicorn', 'backtester.api:app', '--host', '127.0.0.1', '--port', '8010'],
+    ['-m', 'uvicorn', 'backtester.api:app', '--host', '127.0.0.1', '--port', '8010',
+      // a long MT5 download can hold the engine for several seconds; do not drop the dashboard's connection
+      '--timeout-keep-alive', '75'],
     engine,
   )
   if (!process.argv.includes('--engine-only')) {

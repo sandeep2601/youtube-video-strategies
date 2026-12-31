@@ -82,9 +82,9 @@ class FairPricing(Strategy):
     timeframes = ("1m",)
     default_timeframe = "1m"
     default_source = "mt5"
-    default_years = 0.28
-    range_note = ("It trades several times a day, so a few months give a usable sample. MT5 serves as many 1-minute bars as "
-                  "its “Max bars in chart” setting allows; Yahoo keeps about one month.")
+    default_years = 5
+    range_note = ("Several years show how it does in rising, falling and quiet markets. MT5 serves as many 1-minute bars as its "
+                  "“Max bars in chart” setting allows; Yahoo keeps about one month.")
     params = (
         Param("sessions", "Trade during", "choice", "morning", "He trades the first 90 minutes, and says the afternoon also works.",
               choices=(("morning", "New York morning, from 9:30"), ("both", "Morning, and afternoon from 2:00 p.m."))),

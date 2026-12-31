@@ -120,6 +120,16 @@ def test_news_day_moves_the_fair_price_once_price_returns():
     assert FairPricing().bar_lines(ordinary)[0]["values"][at[590]] == 1100
 
 
+def test_a_spread_recorded_as_zero_uses_the_preset():
+    frame = day_bars({**SWING, "09:30": (1000, 1012, 999, 1010)})
+    frame["spread"] = 0.0
+    b = bars(frame)
+    inst = Instrument("X", contract_size=10, spread=2, leverage=1000)
+    assert run(FairPricing(), b, inst, capital=100_000, use_data_spread=True).trades[0].entry_price == 1012
+    b.spread[:] = 0.5
+    assert run(FairPricing(), b, inst, capital=100_000, use_data_spread=True).trades[0].entry_price == 1010.5
+
+
 def test_calendar():
     days = {"2026-11-26", "2026-12-25", "2026-07-03", "2026-04-03", "2026-01-01"}
     assert {iso_to_day(d) for d in days} <= exchange_holidays() and iso_to_day("2026-11-27") not in exchange_holidays()

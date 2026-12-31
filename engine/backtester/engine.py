@@ -219,7 +219,7 @@ class Market:
 
     def spread_at(self, i: int, use_data: bool) -> float:
         s = self.bars.spread[i]
-        if use_data and not math.isnan(s):
+        if use_data and s > 0:  # brokers store 0, not a blank, for bars whose spread was never recorded
             return float(s)
         return self.inst.spread * self.inst.scale(float(self.bars.open[i]))
 

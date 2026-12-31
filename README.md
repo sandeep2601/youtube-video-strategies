@@ -50,7 +50,7 @@ Strategies that can be tested now: **Revelio Turtle breakout** (S&P 500, Nasdaq 
 
 **Optimize.** The last fifth of the report is hidden by default, and the search never reads it. The page counts every setting tried and every look at the hidden months, because both make a good result easier to get by luck. A search can hold up to 1,000 combinations, and settings with fewer than 30 trades are not ranked. "Best Sharpe ratio luck alone would give" is an estimate that treats settings as unrelated.
 
-**News dates.** Fair Pricing uses the jobs, CPI and PPI release dates in `engine/backtester/presets/us_news.json`, from the U.S. Bureau of Labor Statistics. They cover 2025 and 2026; add new dates there.
+**News dates.** Fair Pricing uses the jobs, CPI and PPI release dates in `engine/backtester/presets/us_news.json`, from the U.S. Bureau of Labor Statistics. They cover 2022 to 2026; add new dates there.
 
 **Saved runs** live in `engine/data/runs`. Copy that folder to back them up; Git ignores it.
 

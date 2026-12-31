@@ -172,6 +172,16 @@ def warnings(cfg: RunConfig, bars: dict[str, Bars], result: RunResult, summary: 
                     "A larger account, a larger position setting or a smaller contract would take them.")
     if result.stats.get("margin_rejections"):
         add("medium", f"Orders rejected for insufficient margin: {result.stats['margin_rejections']}.")
+        last, end = max((t.exit_day for t in result.trades), default=start), iso_to_day(cfg.end.isoformat())
+        if end - last > max(30, (end - start) * 0.1):
+            add("high", f"The account became too small to trade after {day_to_iso(last)}, so the later part of the test is empty. "
+                        "Risking a share of current equity instead of a fixed amount keeps it trading.")
+    if cfg.source == "mt5" and cfg.use_data_spread:
+        for s, b in bars.items():
+            missing = ~(b.spread[b.day >= start] > 0)
+            if missing.mean() > 0.01:
+                add("info", f"{MARKETS[s].name}: MT5 has no recorded spread for {100 * missing.mean():.0f}% of the bars. The spread "
+                            "from the cost table is used there.")
     if result.stats.get("margin_stop_outs"):
         add("high", f"The broker’s margin stop-out closed positions {result.stats['margin_stop_outs']} times.")
     if summary["final_equity"] <= 0:

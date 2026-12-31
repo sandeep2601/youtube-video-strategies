@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, type Job } from './api'
+import { EngineOffline, api, type Job } from './api'
 
 export type Route =
   | { page: 'library' }
@@ -74,10 +74,12 @@ export function useJob(onDone: (result: string) => void) {
     if (!id) return
     let live = true
     let timer = 0
+    let missed = 0
     const poll = async () => {
       try {
         const next = await api.job(id)
         if (!live) return
+        missed = 0
         setJob(next)
         if (next.status === 'queued' || next.status === 'running') {
           timer = window.setTimeout(poll, 350)
@@ -89,6 +91,11 @@ export function useJob(onDone: (result: string) => void) {
         if (next.status === 'failed') setError(next.error ?? 'The job failed.')
       } catch (problem) {
         if (!live) return
+        // a busy engine can miss an answer; give up only when it stays silent
+        if (problem instanceof EngineOffline && ++missed < 10) {
+          timer = window.setTimeout(poll, 1500)
+          return
+        }
         setId(null)
         setJob(null)
         setError((problem as Error).message)
