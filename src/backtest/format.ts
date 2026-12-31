@@ -45,5 +45,9 @@ const EXIT_NAMES: Record<string, string> = {
   signal_flip: 'Signal reversed',
   signal_flat: 'Signal ended',
   resized: 'Resized',
+  session_end: 'Session ended',
+  stop: 'Stop',
+  target: 'Target',
 }
+export const setupName = (setup: string) => words(setup).replace(/^./, (c) => c.toUpperCase())
 export const exitName = (reason: string) => EXIT_NAMES[reason] ?? words(reason)

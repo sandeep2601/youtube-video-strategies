@@ -19,6 +19,10 @@ from backtester.service import RunConfig, instruments, make_engine
 from backtester.walkforward import WalkForwardConfig, make_folds, walk_forward
 
 from .test_engine import daily, run, walk
+from .test_fair_pricing import play, saw
+from backtester.engine import Engine, Instrument
+from backtester.fills import EntryOrder
+from backtester.strategies.base import Strategy
 from backtester.strategies.turtle import Turtle
 
 
@@ -119,6 +123,28 @@ def test_open_loss_limit_counts_positions_that_are_still_open_or_just_closed():
     assert r["worst_open_loss_pct"] == pytest.approx(1.1)
     stopped = {**curve([98.5]), "open": [{1: [None, -1.5], 2: [None, 2.0]}]}  # a closed winner hides nothing
     assert analytics.prop_check(stopped, rules, 100)["reason"] == "open loss limit"
+
+
+def test_open_loss_adds_only_trades_open_at_the_same_time():
+    # three trades of one day, each stopped for about 1% before the next begins
+    rows = {"09:35": (1000, 1000, 899, 900), **saw("09:36", 6)}
+    r = play(rows, {"signal": "displacement"})
+    assert len(r.trades) == 3 and sum(t.net for t in r.trades) == pytest.approx(-3000)
+    assert analytics.prop_check(r.equity, {"floating_loss_pct": 5}, 100_000)["worst_open_loss_pct"] == pytest.approx(1)
+    # two markets held together through the same bars do add up
+    both = {"X": daily([(100, 100, 100, 100), (100, 100, 90, 95), (95, 96, 94, 95)]), "Y": daily([(100, 100, 100, 100), (100, 100, 95, 98), (98, 99, 97, 98)])}
+    inst = {s: Instrument(s, leverage=1000) for s in both}
+
+    class Buy(Strategy):
+        params, timeframes, default_timeframe = (), ("1d",), "1d"
+
+        def on_day(self, ctx, symbol, day):
+            if ctx.completed_days(symbol) == 0:
+                ctx.enter(EntryOrder(symbol, 1, "market", 1))
+
+    b = both["X"]
+    r = Engine(Buy(), both, inst, capital=100, start_day=int(b.day[0]), end_day=int(b.day[-1])).run()
+    assert analytics.prop_check(r.equity, {"floating_loss_pct": 50}, 100)["worst_open_loss_pct"] == pytest.approx(15)
 
 
 def test_a_challenge_started_mid_trade_does_not_inherit_its_profit():

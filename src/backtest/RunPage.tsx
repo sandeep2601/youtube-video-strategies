@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { COST_FIELDS, EngineOffline, api, type Report, type Trade } from './api'
 import { DrawdownChart, EquityChart, PriceChart } from './charts'
-import { exitName, int, money, num, pct, price, rMultiple, tone, tradeTime } from './format'
+import { exitName, int, money, num, pct, price, rMultiple, setupName, tone, tradeTime } from './format'
 import { useJob, useLoad } from './hooks'
 import { MonteCarloTab, WalkForwardTab } from './RobustnessTabs'
 import { Notice, OfflineNotice, Stat } from './ui'
@@ -206,6 +206,12 @@ function Overview({ report, names, infos }: { report: Report; names: Record<stri
 
       <h3>By market</h3>
       <GroupTable rows={s.by_market.map((g) => ({ ...g, label: names[g.market] ?? g.market }))} first="Market" />
+      {s.by_setup && s.by_setup.length > 0 && (
+        <>
+          <h3>By setup</h3>
+          <GroupTable rows={s.by_setup.map((g) => ({ ...g, label: setupName(g.setup) }))} first="Setup" />
+        </>
+      )}
       <h3>By exit</h3>
       <GroupTable rows={s.by_exit.map((g) => ({ ...g, label: exitName(g.reason) }))} first="Exit" />
 
@@ -325,7 +331,15 @@ function Trades({ report, names }: { report: Report; names: Record<string, strin
   const [market, setMarket] = useState(report.config.markets[0])
   const [focus, setFocus] = useState<number | null>(null)
   const [sort, setSort] = useState<{ key: keyof Trade; down: boolean }>({ key: 'entry_ts', down: true })
-  const chart = useLoad(() => api.chart(report.id, market), `${report.id}-${market}`)
+  const whole = useLoad(() => api.chart(report.id, market), `${report.id}-${market}`)
+  // a long intraday run is drawn with daily bars, so a chosen trade gets its own chart with the run's real bars
+  const zoomed = focus !== null && whole.data !== undefined && whole.data?.timeframe !== report.config.timeframe
+  const close = useLoad(
+    () => (zoomed ? api.tradeChart(report.id, focus) : Promise.resolve(null)),
+    `${report.id}-${zoomed ? focus : ''}`,
+  )
+  const chart = zoomed ? close : whole
+  const setups = (report.summary.by_setup?.length ?? 0) > 0
   const rows = useMemo(() => {
     const list = report.trades.filter((t) => t.symbol === market)
     const value = (t: Trade) => Number(t[sort.key] ?? 0)
@@ -371,9 +385,14 @@ function Trades({ report, names }: { report: Report; names: Record<string, strin
       )}
       <p className="hint">
         Select a trade to find it on the chart.
-        {chart.data && chart.data.timeframe !== report.config.timeframe &&
-          ' The chart shows daily bars because the run has too many small bars to draw.'}
-        {report.config.timeframe !== '1d' && ' Times are New York.'}
+        {whole.data && whole.data.timeframe !== report.config.timeframe &&
+          ` The full test is drawn with daily bars; a selected trade shows its own ${report.config.timeframe} bars.`}
+        {report.config.timeframe !== '1d' && ' Times are New York.'}{' '}
+        {zoomed && (
+          <button type="button" className="sort" onClick={() => setFocus(null)}>
+            Show the full test
+          </button>
+        )}
       </p>
       {rows.length === 0 ? (
         <p>No trades in this market.</p>
@@ -384,6 +403,7 @@ function Trades({ report, names }: { report: Report; names: Record<string, strin
               <tr>
                 <th>#</th>
                 <th>Side</th>
+                {setups && <th>Setup</th>}
                 {header('entry_ts', 'Entered')}
                 <th className="n">Entry price</th>
                 {header('exit_ts', 'Exited')}
@@ -404,6 +424,7 @@ function Trades({ report, names }: { report: Report; names: Record<string, strin
                     </button>
                   </td>
                   <td>{t.side > 0 ? 'Long' : 'Short'}</td>
+                  {setups && <td>{setupName(t.setup ?? '')}</td>}
                   <td className="n">{tradeTime(t.entry_ts, report.config.timeframe)}</td>
                   <td className="n">{price(t.entry_price)}</td>
                   <td className="n">{tradeTime(t.exit_ts, report.config.timeframe)}</td>

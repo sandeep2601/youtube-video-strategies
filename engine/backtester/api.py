@@ -20,7 +20,7 @@ from .bars import iso_to_day
 from .data import MARKETS, SOURCES, YAHOO_LIMITS, BarStore, DataError, mt5_status
 from .optimize import OptimizeConfig, RevealConfig, optimize, reveal
 from .runs import RunNotFound, RunStore
-from .service import RunConfig, chart, load_bars, run_backtest, saved_result
+from .service import RunConfig, chart, load_bars, run_backtest, saved_result, trade_chart
 from .strategies import STRATEGIES
 from .walkforward import OBJECTIVES, WalkForwardConfig, walk_forward
 
@@ -190,6 +190,11 @@ def delete(run_id: str) -> dict[str, bool]:
 @app.get("/api/runs/{run_id}/chart")
 def run_chart(run_id: str, market: str) -> dict[str, Any]:
     return chart(run_store, run_id, market)
+
+
+@app.get("/api/runs/{run_id}/trades/{trade_id}/chart")
+def run_trade_chart(run_id: str, trade_id: int) -> dict[str, Any]:
+    return trade_chart(run_store, run_id, trade_id)
 
 
 class MonteCarloRequest(BaseModel):

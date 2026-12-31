@@ -79,6 +79,7 @@ class Trade:
     best: float = 0.0  # best and worst open price move in the trade's favour, price units
     worst: float = 0.0
     closed: bool = False
+    setup: str = ""  # the strategy's name for the entry
 
     @property
     def r(self) -> float:
@@ -146,6 +147,11 @@ class Context:
         """High of the bar that just completed. Call it from `on_bar_close` only."""
         m = self._e.markets[symbol]
         return float(m.bars.high[m.i])
+
+    def bar(self, symbol: str) -> tuple[float, float, float, float]:
+        """Open, high, low and close of the bar that just completed. Call it from `on_bar_close` only."""
+        b, i = self._e.markets[symbol].bars, self._e.markets[symbol].i
+        return float(b.open[i]), float(b.high[i]), float(b.low[i]), float(b.close[i])
 
     def minute(self, symbol: str) -> int:
         m = self._e.markets[symbol]
@@ -246,8 +252,9 @@ class Engine:
         self.stats: Counter[str] = Counter()
         self.ambiguity_gap = 0.0
         self.now = 0
-        self.eq: dict[str, list] = {"day": [], "equity": [], "low": [], "high": [], "balance": [], "open_positions": [], "open": []}
-        # "open" holds, per day, {trade id: [open result at the day's end or None once closed, worst open result]}
+        self.eq: dict[str, list] = {"day": [], "equity": [], "low": [], "high": [], "balance": [], "open_positions": [], "open": [], "moments": []}
+        # "open" holds, per day, {trade id: [open result at the day's end or None once closed, worst open result]};
+        # "moments" holds the same for single bars: the worst bar of the day for every group of trades open together
         self.closed_now: dict[int, float] = {}  # price result of positions closed since the last mark
         self.ctx = Context(self)
         self.cancelled = False
@@ -425,7 +432,7 @@ class Engine:
             stop = self._planned_stop(f)
             risk = abs(f.price - stop) * f.lots * m.inst.contract_size if stop is not None else 0.0
             t = Trade(len(self.trades) + 1, m.inst.symbol, f.side, f.lots, f.ts, f.price, int(m.bars.day[m.i]), risk,
-                      stop, self.equity_now)
+                      stop, self.equity_now, setup=f.tag)
             self.trades.append(t)
             m.trade = t
         m.trade.legs += 1
@@ -486,6 +493,7 @@ class Engine:
         self.high_water = max(self.high_water, equity)
         day = max(int(self.markets[s].bars.day[self.markets[s].i]) for s in active)
         q = self.eq
+        moment = {k: [end, min(worst, end) if end is not None else worst] for k, (end, worst) in open_now.items()}
         if q["day"] and q["day"][-1] >= day:
             q["equity"][-1], q["balance"][-1], q["open_positions"][-1] = equity, self.balance, n_open
             q["low"][-1], q["high"][-1] = min(q["low"][-1], low), max(q["high"][-1], high, equity)
@@ -493,8 +501,12 @@ class Engine:
                 q["open"][-1][k] = [end, min(worst, q["open"][-1].get(k, (None, worst))[1])]
         else:
             for key, v in (("day", day), ("equity", equity), ("low", low), ("high", max(high, equity)),
-                           ("balance", self.balance), ("open_positions", n_open), ("open", open_now)):
+                           ("balance", self.balance), ("open_positions", n_open), ("open", open_now), ("moments", {})):
                 q[key].append(v)
+        if moment:
+            group, worst_of = tuple((k, v[0] is None) for k, v in moment.items()), q["moments"][-1]
+            if group not in worst_of or sum(v[1] for v in moment.values()) < sum(v[1] for v in worst_of[group].values()):
+                worst_of[group] = moment
         if n_open:
             used = self._margin_used()
             if used > 0 and equity < used * self.stop_out_pct / 100:
@@ -522,6 +534,7 @@ class Engine:
             last = self.eq["open"][-1]
             for k, pnl in self.closed_now.items():
                 last[k] = [None, min(pnl, last.get(k, (None, pnl))[1])]
+                self.eq["moments"][-1][((k, True),)] = {k: [None, pnl]}
 
     def log(self, event: str, symbol: str, **details: Any) -> None:
         self.stats[event] += 1

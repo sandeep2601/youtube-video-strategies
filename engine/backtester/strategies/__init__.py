@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from .base import Param, Strategy
+from .fair_pricing import FairPricing
 from .markov import Markov
 from .turtle import Turtle
 
-STRATEGIES: dict[str, type[Strategy]] = {s.slug: s for s in (Turtle, Markov)}
+STRATEGIES: dict[str, type[Strategy]] = {s.slug: s for s in (Turtle, Markov, FairPricing)}
 
 
 def get_strategy(slug: str) -> type[Strategy]:

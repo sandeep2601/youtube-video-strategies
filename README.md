@@ -38,17 +38,19 @@ The engine listens on this computer only and has no login. Add one before moving
 
 ## Backtesting
 
-Strategies that can be tested now: **Revelio Turtle breakout** (S&P 500, Nasdaq 100, gold, silver, Bitcoin) and **Markov regime signal** (S&P 500, Bitcoin).
+Strategies that can be tested now: **Revelio Turtle breakout** (S&P 500, Nasdaq 100, gold, silver, Bitcoin), **Markov regime signal** (S&P 500, Bitcoin) and **Fair Pricing** (Nasdaq 100, 1-minute bars, MT5). New backtests start with $100,000.
 
-**Data.** Yahoo Finance is the default: daily bars go back many years, 1h bars about two years, 5m to 30m bars about two months and 1m bars about one month. MetaTrader 5 works when the terminal is open and logged in on the same Windows computer; how far back it goes depends on the broker. Bars are saved in `engine/data`.
+**Data.** Yahoo Finance is the default: daily bars go back many years, 1h bars about two years, 5m to 30m bars about two months and 1m bars about one month. MetaTrader 5 works when the terminal is open and logged in on the same Windows computer; how far back it goes depends on the broker and on the terminal's own limit: Tools > Options > Charts > Max bars in chart. The engine only reads prices and contract terms from MT5 and never places orders. Bars are saved in `engine/data`.
 
 **Fills.** The engine moves bar by bar and only sees finished bars and the current open. A gap fills at the open. When one bar touches both an entry and a stop, finer bars decide the order; without them the worse outcome counts.
 
-**Costs.** Broker presets are in `engine/backtester/presets/brokers.json` and prop-firm rules in `propfirms.json`, each with its sources and the date checked. Every value can be edited in the form. Slippage is always an estimate. Compare the presets with your own account, because brokers change them.
+**Costs.** Broker presets are in `engine/backtester/presets/brokers.json` and prop-firm rules in `propfirms.json`, each with its sources and the date checked. The Quant Tekel costs were read from a live terminal. Every value can be edited in the form. Slippage is always an estimate. Compare the presets with your own account, because brokers change them.
 
-**Prop-firm check.** It tests daily loss, maximum loss, open loss, targets and minimum days, and repeats the challenge from every month. The Quant Tekel presets apply the 1% limit on open losses from the firm's Terms. Clear that field if the firm confirms it does not apply to you. Monte Carlo leaves out challenge odds when an open-loss limit is set.
+**Prop-firm check.** It tests daily loss, maximum loss, open loss, targets and minimum days, and repeats the challenge from every month. The open-loss limit adds up positions open in the same bar. The Quant Tekel presets apply the 1% limit on open losses from the firm's Terms. Clear that field if the firm confirms it does not apply to you. Monte Carlo leaves out challenge odds when an open-loss limit is set.
 
 **Optimize.** The last fifth of the report is hidden by default, and the search never reads it. The page counts every setting tried and every look at the hidden months, because both make a good result easier to get by luck. A search can hold up to 1,000 combinations, and settings with fewer than 30 trades are not ranked. "Best Sharpe ratio luck alone would give" is an estimate that treats settings as unrelated.
+
+**News dates.** Fair Pricing uses the jobs, CPI and PPI release dates in `engine/backtester/presets/us_news.json`, from the U.S. Bureau of Labor Statistics. They cover 2025 and 2026; add new dates there.
 
 **Saved runs** live in `engine/data/runs`. Copy that folder to back them up; Git ignores it.
 

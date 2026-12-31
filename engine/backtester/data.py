@@ -84,11 +84,43 @@ def fetch_yahoo(ticker: str, timeframe: str, start: datetime, end: datetime) -> 
 
 
 # -------------------------------------------------------------------- MetaTrader 5
-def server_to_utc(seconds: np.ndarray) -> pd.DatetimeIndex:
+def server_to_utc(seconds: np.ndarray, european: list[tuple[pd.Timestamp, pd.Timestamp]] | None = None) -> pd.DatetimeIndex:
     """MT5 stamps bars in broker server time. Most FX/CFD servers run New York time + 7 hours, so that a server day
-    starts at 17:00 New York."""
-    naive = pd.to_datetime(np.asarray(seconds), unit="s") - pd.Timedelta(hours=7)
-    return naive.tz_localize(NY, ambiguous=np.zeros(len(naive), dtype=bool), nonexistent="shift_forward").tz_convert("UTC")
+    starts at 17:00 New York. `european` lists periods in which the server had followed Europe's clock change instead."""
+    server = pd.DatetimeIndex(pd.to_datetime(np.asarray(seconds), unit="s"))
+    plain = np.zeros(len(server), dtype=bool)
+    utc = (server - pd.Timedelta(hours=7)).tz_localize(NY, ambiguous=plain, nonexistent="shift_forward").tz_convert("UTC")
+    for start, end in european or ():
+        there = (server >= start) & (server < end)
+        moved = server.tz_localize("Europe/Athens", ambiguous=plain, nonexistent="shift_forward").tz_convert("UTC")
+        utc = utc.where(~there, moved)
+    return utc
+
+
+def clock_gaps(start: datetime, end: datetime) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """Weeks between the American and the European clock changes, when Athens is not 7 hours ahead of New York."""
+    noon = pd.date_range(start.date(), end.date(), freq="D") + pd.Timedelta(hours=12)
+    ahead = noon.tz_localize("Europe/Athens").tz_convert(NY).tz_localize(None)
+    odd = noon[(noon - ahead) != pd.Timedelta(hours=7)].normalize()
+    groups = np.split(odd, np.flatnonzero(np.diff(odd.to_numpy()) > np.timedelta64(1, "D")) + 1) if len(odd) else []
+    return [(g[0], g[-1] + pd.Timedelta(days=1)) for g in groups]
+
+
+def european_weeks(mt5, start: datetime, end: datetime) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """In those weeks a server is either on New York + 7 or on European time, and brokers have switched between the two.
+    The daily pause at 17:00 New York settles it: the 23:00 server hour is empty only on European time."""
+    ref = next((n for s in ("US500", "USTEC", "XAUUSD") if (n := mt5_symbol(mt5, s, required=False))), None)
+    out = []
+    for a, b in clock_gaps(start, end) if ref else ():
+        mt5.symbol_select(ref, True)
+        rates = mt5.copy_rates_range(ref, mt5.TIMEFRAME_H1, a.tz_localize("UTC").to_pydatetime(), b.tz_localize("UTC").to_pydatetime())
+        if rates is None or len(rates) < 20:
+            continue
+        t = pd.DatetimeIndex(pd.to_datetime(rates["time"], unit="s"))
+        t = t[(t >= a) & (t < b) & (t.day_of_week < 5)]
+        if len(t) and len(set(t[t.hour == 23].date)) < len(set(t.date)) / 2:
+            out.append((a, b))
+    return out
 
 
 def mt5_connect():
@@ -96,7 +128,7 @@ def mt5_connect():
         import MetaTrader5 as mt5
     except ImportError as e:
         raise DataError("The MetaTrader5 package is not installed (Windows only).") from e
-    if not mt5.initialize():
+    if not mt5.initialize(timeout=30_000):
         code, text = mt5.last_error()
         raise DataError(f"MetaTrader 5 did not connect ({code}: {text}). Open the terminal, log in, then try again.")
     return mt5
@@ -148,16 +180,18 @@ def fetch_mt5(symbol: str, timeframe: str, start: datetime, end: datetime) -> tu
         stop = min(end + timedelta(days=1), cur + chunk)
         rates = mt5.copy_rates_range(name, tf, cur, stop)
         if rates is not None and len(rates):
-            parts.append(pd.DataFrame(rates))
+            part = pd.DataFrame(rates)
+            # a request older than the saved history can answer with a bar from another date
+            parts.append(part[(part["time"] >= cur.timestamp()) & (part["time"] <= stop.timestamp())])
         cur = stop
-    if not parts:
+    if not sum(map(len, parts)):
         raise DataError(f"MT5 has no {timeframe} bars for {name} in that period. Check Tools > Options > Charts > Max bars.")
     raw = pd.concat(parts).drop_duplicates("time")
     point = mt5.symbol_info(name).point
     if timeframe == "1d":
         idx = pd.DatetimeIndex(pd.to_datetime(raw["time"], unit="s")).tz_localize("UTC")
     else:
-        idx = server_to_utc(raw["time"].to_numpy())
+        idx = server_to_utc(raw["time"].to_numpy(), european_weeks(mt5, start, stop))
     df = pd.DataFrame({"open": raw["open"].to_numpy(), "high": raw["high"].to_numpy(), "low": raw["low"].to_numpy(),
                        "close": raw["close"].to_numpy(), "volume": raw["tick_volume"].to_numpy(dtype=float),
                        "spread": raw["spread"].to_numpy(dtype=float) * point}, index=idx)

@@ -109,15 +109,17 @@ def period_returns(eq: dict[str, list], capital: float) -> tuple[list[dict], lis
 def summarize(result: RunResult, capital: float) -> dict[str, Any]:
     trades = result.trades
     yearly, monthly = period_returns(result.equity, capital)
-    by_market, by_exit = defaultdict(list), defaultdict(list)
+    by_market, by_exit, by_setup = defaultdict(list), defaultdict(list), defaultdict(list)
     for t in trades:
         by_market[t.symbol].append(t)
         by_exit[t.exit_reason].append(t)
+        by_setup[t.setup].append(t)
     keys = ("trades", "win_rate_pct", "net_profit", "profit_factor", "expectancy_r", "swap", "avg_days_held")
     group = lambda d, name: [  # noqa: E731
         {name: k, **{x: st[x] for x in keys}} for k, v in sorted(d.items()) for st in [trade_stats(v)]]
     return {**equity_stats(result.equity, capital), **trade_stats(trades), "capital": capital, "yearly": yearly,
             "monthly": monthly, "by_market": group(by_market, "market"), "by_exit": group(by_exit, "reason"),
+            "by_setup": group(by_setup, "setup") if len(by_setup) > 1 else [],
             "gap_fills": sum(t.gap for t in trades), "same_bar_trades": sum(t.ambiguous for t in trades)}
 
 
@@ -139,8 +141,8 @@ def prop_check(eq: dict[str, list], rules: dict[str, Any], capital: float, *, fi
     """Walk the account day by day through a challenge: which rule decides it, and when.
 
     Daily loss uses the worst intraday equity of the day. Daily bars place every market's low at the same moment, so
-    the check is stricter than live trading would be. The open-loss limit adds up each position's worst moment of the
-    day in the same way.
+    the check is stricter than live trading would be. The open-loss limit adds up, for every bar, the worst price of
+    each position open in that bar. Trades that followed one another are never added together.
 
     `first` starts the challenge on a later day of the run, with every amount multiplied by `scale`. `carried` gives the
     open result of positions held at that moment, by trade id: the challenge treats them as bought at that price."""
@@ -166,11 +168,12 @@ def prop_check(eq: dict[str, list], rules: dict[str, Any], capital: float, *, fi
         low, high, equity = (eq[key][i] * scale for key in ("low", "high", "equity"))
         # until a carried position closes, its earlier profit is part of the challenge's starting balance
         balance = (eq["balance"][i] + sum(v for k, v in carried.items() if positions.get(k, (None,))[0] is not None)) * scale
+        moments = eq["moments"][i].values() if "moments" in eq else [positions]
         open_loss = 0.0
-        for k, (end, worst) in positions.items():
-            result = worst - carried.get(k, 0.0)
-            open_loss -= (result if end is not None else min(result, 0.0)) * scale
-        open_loss = max(open_loss, 0.0) / capital * 100
+        for together in moments:
+            result = sum(worst - carried.get(k, 0.0) if end is not None else min(worst - carried.get(k, 0.0), 0.0)
+                         for k, (end, worst) in together.items())
+            open_loss = max(open_loss, -result * scale / capital * 100)
         out["worst_open_loss_pct"] = max(out["worst_open_loss_pct"], open_loss)
         if kind == "trailing_intraday":
             peak = max(peak, high)

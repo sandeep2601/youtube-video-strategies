@@ -68,7 +68,7 @@ class RunConfig(BaseModel):
     markets: list[str] = Field(min_length=1)
     start: date
     end: date
-    capital: float = Field(10_000, gt=0, le=1e9)
+    capital: float = Field(100_000, gt=0, le=1e9)
     broker: str = "generic"
     costs: dict[str, CostOverride] = Field(default_factory=dict)
     cost_scaling: Literal["price", "fixed"] = "price"
@@ -159,6 +159,8 @@ def warnings(cfg: RunConfig, bars: dict[str, Bars], result: RunResult, summary: 
             reach = YAHOO_LIMITS[cfg.timeframe][0] if cfg.source == "yahoo" else None
             why = f" Yahoo keeps about {reach + 1} days of {cfg.timeframe} bars." if reach else ""
             add("high", f"{MARKETS[s].name} could only trade from {day_to_iso(ready)}, later than the start date you chose.{why}")
+    for level, text in strategy.notes(start, iso_to_day(cfg.end.isoformat())):
+        add(level, text)
     n = summary["trades"]
     if n < 30:
         add("high", f"Only {n} trades. That is too few to judge the strategy; the result could easily be luck.")
@@ -204,7 +206,7 @@ def run_backtest(cfg: RunConfig, bar_store: BarStore, run_store: RunStore,
     shown = {s: b.until_day(iso_to_day(cfg.end.isoformat())) for s, b in bars.items()}
     report = {
         "config": cfg.model_dump(mode="json"), "summary": summary, "stats": result.stats,
-        "warnings": warnings(cfg, shown, result, summary), "equity": {k: v for k, v in result.equity.items() if k != "open"},
+        "warnings": warnings(cfg, shown, result, summary), "equity": {k: v for k, v in result.equity.items() if k not in ("open", "moments")},
         "benchmark": analytics.buy_and_hold(shown, result.equity["day"], cfg.capital, start_day),
         "trades": trade_rows(result.trades), "legs": result.legs,
         "events": [e for e in result.events if e["event"] not in ("ENTRY", "EXIT")][-2000:],
@@ -226,6 +228,43 @@ def saved_result(report: dict[str, Any]) -> RunResult:
     names = {f.name for f in fields(Trade)}
     trades = [Trade(**{k: v for k, v in t.items() if k in names}) for t in report["trades"]]
     return RunResult(trades, report["legs"], report["equity"], report["events"], report["stats"])
+
+
+def trade_chart(run_store: RunStore, run_id: str, trade_id: int, around: int = 150) -> dict[str, Any]:
+    """The run's own bars around one trade. Long intraday tests are otherwise drawn with daily bars."""
+    report = run_store.load(run_id)
+    cfg = RunConfig(**report["config"])
+    trade = next((t for t in report["trades"] if t["id"] == trade_id), None)
+    if trade is None:
+        raise ValueError(f"Trade {trade_id} is not part of this run.")
+    b = run_store.load_bars(run_id, trade["symbol"], cfg.timeframe)
+    lo = max(0, int(np.searchsorted(b.ts, trade["entry_ts"], "right")) - 1 - around)
+    hi = min(len(b), max(int(np.searchsorted(b.ts, trade["exit_ts"], "right")) + around, lo + 1), lo + 6000)
+    # levels need the whole trading day before the window
+    first = int(np.searchsorted(b.day, b.day[lo], "left"))
+    lines = get_strategy(cfg.strategy)(cfg.params, cfg.timeframe).bar_lines(b.slice(first, hi))
+    times = (b.ts[lo:hi] // 1_000_000_000).tolist()
+    if cfg.timeframe != "1d":
+        times = _new_york(times)
+    shown = []
+    for t in report["trades"]:
+        if t["symbol"] == trade["symbol"] and b.ts[lo] <= t["entry_ts"] <= b.ts[hi - 1]:
+            at = [min(hi - lo - 1, int(np.searchsorted(b.ts[lo:hi], t[k], "right")) - 1) for k in ("entry_ts", "exit_ts")]
+            shown.append(_mark(t, times[at[0]], times[at[1]]))
+    ohlc = zip(times, *(getattr(b, k)[lo:hi].tolist() for k in ("open", "high", "low", "close")), strict=True)
+    return {"market": trade["symbol"], "name": MARKETS[trade["symbol"]].name, "timeframe": cfg.timeframe,
+            "bars": [list(r) for r in ohlc],
+            "lines": [{**ln, "values": [_clean(v) for v in ln["values"][lo - first:]]} for ln in lines], "trades": shown}
+
+
+def _clean(v: float | None) -> float | None:
+    return None if v is None or math.isnan(v) else float(v)
+
+
+def _mark(t: dict[str, Any], entry_time: int, exit_time: int) -> dict[str, Any]:
+    return {"id": t["id"], "side": t["side"], "entry_time": entry_time, "exit_time": exit_time,
+            "entry_price": t["entry_price"], "exit_price": t["exit_price"], "net": t["net"], "r": t["r"],
+            "exit_reason": t["exit_reason"]}
 
 
 def chart(run_store: RunStore, run_id: str, market: str, max_bars: int = 6000) -> dict[str, Any]:
@@ -260,13 +299,10 @@ def chart(run_store: RunStore, run_id: str, market: str, max_bars: int = 6000) -
             at = [int(np.searchsorted(days.day[first:], t[k])) for k in ("entry_day", "exit_day")]
         else:
             at = [int(np.searchsorted(starts, t[k], side="right")) - 1 for k in ("entry_ts", "exit_ts")]
-        trades.append({"id": t["id"], "side": t["side"], "entry_time": times[max(0, at[0])], "exit_time": times[max(0, at[1])],
-                       "entry_price": t["entry_price"], "exit_price": t["exit_price"], "net": t["net"], "r": t["r"],
-                       "exit_reason": t["exit_reason"]})
-    clean = lambda v: None if v is None or math.isnan(v) else float(v)  # noqa: E731
+        trades.append(_mark(t, times[max(0, at[0])], times[max(0, at[1])]))
     return {"market": market, "name": MARKETS[market].name, "timeframe": timeframe,
             "bars": [[t, *r] for t, *r in zip(times, o, h, low, c, strict=True)],
-            "lines": [{"name": ln["name"], "color": ln["color"], "values": [clean(ln["values"][i]) for i in index]} for ln in lines],
+            "lines": [{"name": ln["name"], "color": ln["color"], "values": [_clean(ln["values"][i]) for i in index]} for ln in lines],
             "trades": trades}
 
 
@@ -280,4 +316,4 @@ def _new_york(seconds: list[int]) -> list[int]:
     return local
 
 
-__all__ = ["TF_MINUTES", "RunConfig", "chart", "run_backtest", "saved_result"]
+__all__ = ["TF_MINUTES", "RunConfig", "chart", "run_backtest", "saved_result", "trade_chart"]

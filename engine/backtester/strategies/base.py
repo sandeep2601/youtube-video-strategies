@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any, ClassVar
 
-from ..bars import Days
+from ..bars import Bars, Days
 from ..engine import Context
 from ..fills import Fill
 
@@ -36,6 +36,7 @@ class Strategy:
     markets: ClassVar[tuple[str, ...]]  # default selection
     timeframes: ClassVar[tuple[str, ...]]
     default_timeframe: ClassVar[str]
+    default_source: ClassVar[str] = "yahoo"
     default_years: ClassVar[float]
     range_note: ClassVar[str] = ""
     assumptions: ClassVar[tuple[str, ...]] = ()
@@ -87,13 +88,17 @@ class Strategy:
         return {"slug": cls.slug, "video_id": cls.video_id, "name": cls.name, "summary": cls.summary,
                 "params": [asdict(p) for p in cls.params], "markets": list(cls.markets),
                 "timeframes": list(cls.timeframes), "default_timeframe": cls.default_timeframe,
-                "default_years": cls.default_years, "range_note": cls.range_note,
+                "default_source": cls.default_source, "default_years": cls.default_years, "range_note": cls.range_note,
                 "assumptions": list(cls.assumptions), "benchmark": cls.benchmark}
 
     # ---------------------------------------------------------------- hooks
     def warmup_days(self) -> int:
         """Completed trading days needed before the first signal."""
         return 0
+
+    def notes(self, start: int, end: int) -> list[tuple[str, str]]:
+        """(level, text) warnings about these settings and test days, shown on the report."""
+        return []
 
     def start(self, ctx: Context, symbols: list[str]) -> None: ...
 
@@ -108,6 +113,10 @@ class Strategy:
     def chart_lines(self, days: Days) -> list[dict[str, Any]]:
         """Levels for the trade chart: {"name", "color", "values"} with one value per trading day, as known when
         that day began."""
+        return []
+
+    def bar_lines(self, bars: Bars) -> list[dict[str, Any]]:
+        """Levels that change during the day, with one value per bar. Drawn when a single trade is shown."""
         return []
 
 

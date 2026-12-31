@@ -24,6 +24,7 @@ export type StrategyMeta = {
   markets: string[]
   timeframes: string[]
   default_timeframe: string
+  default_source: string
   default_years: number
   range_note: string
   assumptions: string[]
@@ -148,6 +149,7 @@ export type Trade = {
   r: number | null
   ambiguous: boolean
   gap: boolean
+  setup?: string
 }
 
 type Group = {
@@ -165,6 +167,7 @@ export type Summary = Record<string, number | null> & {
   monthly: { year: number; month: number; return_pct: number }[]
   by_market: (Group & { market: string })[]
   by_exit: (Group & { reason: string })[]
+  by_setup?: (Group & { setup: string })[]
 }
 
 export type Percentiles = Record<'p5' | 'p25' | 'p50' | 'p75' | 'p95', number>
@@ -407,6 +410,7 @@ export const api = {
   rename: (id: string, name: string) => request(`/runs/${id}`, send('PATCH', { name })),
   remove: (id: string) => request(`/runs/${id}`, send('DELETE')),
   chart: (id: string, market: string) => request<ChartData>(`/runs/${id}/chart?market=${market}`),
+  tradeChart: (id: string, trade: number) => request<ChartData>(`/runs/${id}/trades/${trade}/chart`),
   backtest: (config: RunConfig) => request<{ job: string }>('/backtests', send('POST', config)),
   monteCarlo: (id: string, body: unknown) =>
     request<MonteCarlo>(`/runs/${id}/montecarlo`, send('POST', body)),

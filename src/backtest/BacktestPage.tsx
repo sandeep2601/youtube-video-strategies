@@ -36,6 +36,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10)
 const yearsBack = (end: string, years: number) =>
   iso(new Date(new Date(end).getTime() - years * 365.25 * 86_400_000))
 
+const span = (years: number) => (years < 1 ? `${Math.round(years * 12)} months` : `${years} years`)
+
 /** Settings handed over in the address, such as `entry_days:30,atr_mult:2.5`. */
 const parseSet = (set?: string) =>
   Object.fromEntries((set ?? '').split(',').filter(Boolean).map((pair) => pair.split(':') as [string, string]))
@@ -49,13 +51,14 @@ function initialForm(strategy: StrategyMeta, saved?: RunConfig, set?: string): F
     params: Object.fromEntries(
       strategy.params.map((p) => [p.key, chosen[p.key] ?? text(saved?.params[p.key] ?? p.default)]),
     ),
-    source: saved?.source ?? 'yahoo',
+    source: saved?.source ?? strategy.default_source,
     timeframe: saved?.timeframe ?? strategy.default_timeframe,
     markets: saved?.markets ?? strategy.markets,
     start: saved?.start ?? yearsBack(end, strategy.default_years),
     end: saved?.end ?? end,
-    capital: String(saved?.capital ?? 10_000),
-    broker: saved?.broker ?? 'icmarkets',
+    capital: String(saved?.capital ?? 100_000),
+    // MT5 prices come from the user's Quant Tekel account, so its costs belong with them
+    broker: saved?.broker ?? (strategy.default_source === 'mt5' ? 'quanttekel' : 'icmarkets'),
     costs: Object.fromEntries(
       Object.entries(saved?.costs ?? {}).map(([market, values]) => [
         market,
@@ -270,7 +273,7 @@ function BacktestForm({
               ['1 year', 1],
               ['2 years', 2],
               ['5 years', 5],
-              [`Recommended (${strategy.default_years} years)`, strategy.default_years],
+              [`Recommended (${span(strategy.default_years)})`, strategy.default_years],
             ] as [string, number][]
           ).map(([label, y]) => (
             <button key={label} type="button" onClick={() => set('start', yearsBack(form.end, y))}>

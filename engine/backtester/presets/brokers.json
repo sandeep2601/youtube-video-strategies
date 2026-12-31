@@ -94,5 +94,24 @@
       "XAGUSD": {"broker_symbol": "XAGUSD", "contract_size": 5000, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.001, "spread": 0.04, "commission_per_lot_side": 4, "swap_long_pct": -12.0, "swap_short_pct": 1.5, "slippage": 0.02, "leverage": 25, "estimated": ["contract_size", "min_lot", "lot_step", "tick_size", "spread", "commission_per_lot_side", "swap_long_pct", "swap_short_pct", "slippage", "leverage"]},
       "BTCUSD": {"broker_symbol": "BTCUSD", "contract_size": 1, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 25, "commission_per_lot_side": 0, "swap_long_pct": -32.0, "swap_short_pct": -12.0, "slippage": 20, "leverage": 10, "estimated": ["contract_size", "min_lot", "lot_step", "tick_size", "spread", "commission_per_lot_side", "swap_long_pct", "swap_short_pct", "slippage", "leverage"]}
     }
+  },
+  {
+    "id": "quanttekel",
+    "name": "Quant Tekel (QT Funded)",
+    "account_type": "MT5, QuantTekel-Server",
+    "note": "Contract sizes, spreads and swaps were read from an MT5 terminal logged in to QuantTekel-Server on 2026-12-31 around 13:40 New York. One index lot is $10 a point. Swaps are points per night, annualised at that moment's prices. Commission is the $6 per lot round turn in the Terms; an older help article says $4. Leverage follows the Terms, 1:15 on metals and indices and 1:1 on crypto; the terminal asked for slightly more margin than that.",
+    "checked": "2026-12-31",
+    "sources": [
+      {"label": "QT Funded Terms, clause 14.11 and Schedule 2", "url": "https://qtfunded.quanttekel.com/terms-of-service.html"},
+      {"label": "QT Funded FAQ: leverage and costs", "url": "https://qtfunded.quanttekel.com/faq.html"},
+      {"label": "QT Funded help: trading commissions (older figure)", "url": "https://support.qtfunded.com/support/articles/5613688862751-trading-commissions"}
+    ],
+    "instruments": {
+      "US500": {"broker_symbol": "US500.k", "contract_size": 10, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 1.03, "commission_per_lot_side": 3, "swap_long_pct": -10.69, "swap_short_pct": 2.53, "slippage": 0.3, "leverage": 15, "estimated": ["slippage"]},
+      "USTEC": {"broker_symbol": "USTEC.k", "contract_size": 10, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 1.55, "commission_per_lot_side": 3, "swap_long_pct": -7.99, "swap_short_pct": 1.29, "slippage": 1.5, "leverage": 15, "estimated": ["slippage"]},
+      "XAUUSD": {"broker_symbol": "XAUUSD.k", "contract_size": 100, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 0.28, "commission_per_lot_side": 3, "swap_long_pct": -6.49, "swap_short_pct": 3.39, "slippage": 0.15, "leverage": 15, "estimated": ["slippage"]},
+      "XAGUSD": {"broker_symbol": "XAGUSD.k", "contract_size": 5000, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.001, "spread": 0.039, "commission_per_lot_side": 3, "swap_long_pct": -8.67, "swap_short_pct": 2.71, "slippage": 0.015, "leverage": 15, "estimated": ["slippage"]},
+      "BTCUSD": {"broker_symbol": "BTCUSD.k", "contract_size": 1, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 16.9, "commission_per_lot_side": 3, "swap_long_pct": -0.15, "swap_short_pct": -0.15, "slippage": 15, "leverage": 1, "estimated": ["slippage"]}
+    }
   }
 ]

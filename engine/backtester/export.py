@@ -13,7 +13,7 @@ import pandas as pd
 from .bars import day_to_iso
 from .data import MARKETS
 
-TRADE_COLUMNS = (("id", "Trade"), ("market", "Market"), ("direction", "Direction"), ("lots", "Lots"), ("entered", "Entered (New York)"),
+TRADE_COLUMNS = (("id", "Trade"), ("market", "Market"), ("direction", "Direction"), ("setup", "Setup"), ("lots", "Lots"), ("entered", "Entered (New York)"),
                  ("entry_price", "Entry price"), ("stop", "First stop"), ("exited", "Exited (New York)"), ("exit_price", "Exit price"),
                  ("exit_reason", "Exit reason"), ("gross", "Price profit"), ("spread_cost", "Spread"), ("slippage_cost", "Slippage"),
                  ("commission", "Commission"), ("swap", "Swap"), ("net", "Net profit"), ("r", "R"))
@@ -26,7 +26,7 @@ def _time(ns: int, daily: bool) -> str:
 
 def trade_table(report: dict[str, Any]) -> list[dict[str, Any]]:
     daily = report["config"]["timeframe"] == "1d"
-    return [{**t, "market": MARKETS[t["symbol"]].name, "direction": "Long" if t["side"] > 0 else "Short",
+    return [{"setup": "", **t, "market": MARKETS[t["symbol"]].name, "direction": "Long" if t["side"] > 0 else "Short",
              "entered": _time(t["entry_ts"], daily), "exited": _time(t["exit_ts"], daily),
              "exit_reason": t["exit_reason"].replace("_", " ")} for t in report["trades"]]
 
