@@ -1,6 +1,6 @@
-# Video Workbook
+# Youtube Video Strategies
 
-A local workbook for video analysis reports.
+A local workbook for YouTube video strategy analysis reports.
 
 - Left menu: video titles
 - Right pane: extracted report, strategy, fact-check, and risks

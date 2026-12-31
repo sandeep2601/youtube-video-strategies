@@ -3,8 +3,8 @@ import { analyzedVideos } from './data/videos'
 import type { PendingVideo, VideoReport } from './types'
 import './App.css'
 
-const STORAGE_KEY = 'video-workbook-pending'
-const MENU_KEY = 'video-workbook-menu-collapsed'
+const STORAGE_KEY = 'youtube-video-strategies-pending'
+const MENU_KEY = 'youtube-video-strategies-menu-collapsed'
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
   { id: 'strategy', label: 'Strategy' },
@@ -122,7 +122,7 @@ export default function App() {
       >
         <div className="brand">
           <div className="brand-row">
-            <p className="eyebrow">Video workbook</p>
+            <p className="eyebrow">Youtube Video Strategies</p>
             <button
               className="menu-collapse"
               type="button"
@@ -139,9 +139,9 @@ export default function App() {
               Collapse menu
             </button>
           </div>
-          <h1>Analysis library</h1>
+          <h1>Strategy library</h1>
           <p className="brand-copy">
-            Select a title to open the extracted report.
+            Select a title to open the strategy report.
           </p>
         </div>
 
@@ -225,13 +225,13 @@ export default function App() {
                 ? 'Expand menu'
                 : 'Collapse menu'}
           </button>
-          <p>{library.length} title{library.length === 1 ? '' : 's'} in the workbook</p>
+          <p>{library.length} title{library.length === 1 ? '' : 's'} in the library</p>
         </header>
 
         {!selected ? (
           <section className="empty-state">
             <h2>No videos yet</h2>
-            <p>Add a title in the left menu to start the workbook.</p>
+            <p>Add a title in the left menu to start the library.</p>
           </section>
         ) : selected.status === 'pending' ? (
           <section className="pending-panel">
@@ -269,7 +269,7 @@ function ReportView({
   return (
     <article className="report">
       <header className="report-header">
-        <p className="eyebrow">Extracted report</p>
+        <p className="eyebrow">Strategy report</p>
         <h2>{video.title}</h2>
         <p className="meta">
           {video.channel} · {video.published} · {video.duration}
