@@ -38,7 +38,7 @@ The engine listens on this computer only and has no login. Add one before moving
 
 ## Backtesting
 
-Strategies that can be tested now: **Revelio Turtle breakout** (S&P 500, Nasdaq 100, gold, silver, Bitcoin).
+Strategies that can be tested now: **Revelio Turtle breakout** (S&P 500, Nasdaq 100, gold, silver, Bitcoin) and **Markov regime signal** (S&P 500, Bitcoin).
 
 **Data.** Yahoo Finance is the default: daily bars go back many years, 1h bars about two years, 5m to 30m bars about two months and 1m bars about one month. MetaTrader 5 works when the terminal is open and logged in on the same Windows computer; how far back it goes depends on the broker. Bars are saved in `engine/data`.
 

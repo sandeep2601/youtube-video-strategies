@@ -150,7 +150,7 @@ def _svg(series: list[tuple[str, str, list[float]]], days: list[int], *, height:
 
 def _table(header: list[str], rows: list[list[str]]) -> str:
     return ("<table><thead><tr>" + "".join(f"<th>{escape(h)}</th>" for h in header) + "</tr></thead><tbody>"
-            + "".join("<tr>" + "".join(f"<td>{escape(str(c))}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table>")
+            + "".join("<tr>" + "".join(f"<td>{'–' if c is None else escape(str(c))}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table>")
 
 
 CSS = """body{font:15px/1.5 'Segoe UI',system-ui,sans-serif;background:#f4efe6;color:#1d1a16;margin:0}main{max-width:1080px;margin:24px auto;background:#fffdf8;

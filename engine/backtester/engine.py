@@ -179,7 +179,8 @@ class Context:
             pos.stop, pos.stop_tag = level, tag
 
     def close(self, symbol: str, reason: str, *, keep_trade_open: bool = False) -> None:
-        """Close at this bar's open (from `on_bar_open`) or the next bar's open (from `on_bar_close`)."""
+        """Close at this bar's open (from `on_day` or `on_bar_open`) or the next bar's open (from `on_bar_close`). An order
+        entered in the same call is filled after the close, so a position can be reversed at one open."""
         self._e.markets[symbol].close_request = (reason, keep_trade_open)
 
     def close_at_end(self, symbol: str, reason: str, *, keep_trade_open: bool = False) -> None:
@@ -287,6 +288,8 @@ class Engine:
     def _begin_bar(self, s: str) -> None:
         m = self.markets[s]
         day = int(m.bars.day[m.i])
+        if math.isnan(m.mark):
+            m.mark = float(m.bars.open[m.i])  # the first bar has no earlier close to value a position at
         if day != m.current_day:
             if m.state.position is not None and m.current_day >= 0:
                 self._charge_swap(m, day - m.current_day)
@@ -299,9 +302,11 @@ class Engine:
             m.close_request = None
             if m.state.position is not None:
                 m.state.fills = []
+                orders = m.state.orders  # placed for after the close, such as a reversal at the same open
                 fill_exit(m.state, float(m.bars.open[m.i]), int(m.bars.ts[m.i]), reason, gap=False,
                           spread=m.spread_at(m.i, self.use_data_spread), slip=m.slip_at(m.i))
                 self._commit(m, keep_open=keep)
+                m.state.orders = orders
 
     def _replay(self, s: str) -> None:
         m = self.markets[s]

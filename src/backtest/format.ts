@@ -6,7 +6,7 @@ type Num = number | null | undefined
 export const money = (v: Num, digits = 0) =>
   v == null
     ? DASH
-    : `${v < 0 ? '−' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+    : `${Number(v.toFixed(digits)) < 0 ? '−' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
 export const pct = (v: Num, digits = 1) =>
   v == null ? DASH : `${v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`
 export const num = (v: Num, digits = 2) => (v == null ? DASH : v.toFixed(digits).replace('-', '−'))
@@ -42,5 +42,8 @@ const EXIT_NAMES: Record<string, string> = {
   end_of_test: 'Test ended',
   below_stop_at_reopen: 'Below stop at reopen',
   margin_stop_out: 'Margin stop-out',
+  signal_flip: 'Signal reversed',
+  signal_flat: 'Signal ended',
+  resized: 'Resized',
 }
 export const exitName = (reason: string) => EXIT_NAMES[reason] ?? words(reason)

@@ -166,10 +166,10 @@ def warnings(cfg: RunConfig, bars: dict[str, Bars], result: RunResult, summary: 
         add("medium", f"{n} trades give a rough picture. Several hundred would be more reliable.")
     missed = result.stats.get("TOO_SMALL", 0)
     if missed:
-        add("high", f"{missed} breakouts were skipped because the risk amount buys less than the broker’s minimum lot. "
-                    "A larger account, a higher risk percentage or a smaller contract would take them.")
+        add("high", f"{missed} trades were skipped because their size was below the broker’s minimum lot. "
+                    "A larger account, a larger position setting or a smaller contract would take them.")
     if result.stats.get("margin_rejections"):
-        add("medium", f"{result.stats['margin_rejections']} orders were rejected for insufficient margin.")
+        add("medium", f"Orders rejected for insufficient margin: {result.stats['margin_rejections']}.")
     if result.stats.get("margin_stop_outs"):
         add("high", f"The broker’s margin stop-out closed positions {result.stats['margin_stop_outs']} times.")
     if summary["final_equity"] <= 0:

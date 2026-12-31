@@ -87,7 +87,11 @@ function RunReport({ report, tab, onChange }: { report: Report; tab: string; onC
         <Stat label="Profit factor" value={num(s.profit_factor)} />
         <Stat label="Trades" value={int(s.trades)} />
         <Stat label="Win rate" value={pct(s.win_rate_pct)} />
-        <Stat label="Average result per trade" value={rMultiple(s.expectancy_r)} tone={tone(s.expectancy_r)} />
+        {s.expectancy_r == null ? (
+          <Stat label="Average result per trade" value={money(s.expectancy)} tone={tone(s.expectancy)} />
+        ) : (
+          <Stat label="Average result per trade" value={rMultiple(s.expectancy_r)} tone={tone(s.expectancy_r)} />
+        )}
         <Stat label="Sharpe ratio" value={num(s.sharpe)} />
       </div>
 
@@ -379,6 +383,7 @@ function Trades({ report, names }: { report: Report; names: Record<string, strin
             <thead>
               <tr>
                 <th>#</th>
+                <th>Side</th>
                 {header('entry_ts', 'Entered')}
                 <th className="n">Entry price</th>
                 {header('exit_ts', 'Exited')}
@@ -398,6 +403,7 @@ function Trades({ report, names }: { report: Report; names: Record<string, strin
                       {t.id}
                     </button>
                   </td>
+                  <td>{t.side > 0 ? 'Long' : 'Short'}</td>
                   <td className="n">{tradeTime(t.entry_ts, report.config.timeframe)}</td>
                   <td className="n">{price(t.entry_price)}</td>
                   <td className="n">{tradeTime(t.exit_ts, report.config.timeframe)}</td>
@@ -448,7 +454,9 @@ function PropTab({ report }: { report: Report }) {
       {c.overnight_days > 0 && (
         <Notice level="high">
           These rules forbid overnight positions, and the strategy held one on {c.overnight_days} days. The firm would
-          have closed them. Use the “Flat at the daily close” version for this challenge.
+          have closed them.
+          {report.strategy.params.some((x) => x.key === 'mode') &&
+            ' Use the “Flat at the daily close” version for this challenge.'}
         </Notice>
       )}
       {c.paused_days > 0 && (

@@ -130,6 +130,18 @@ def test_margin_limit_rejects_the_order():
     assert not r.trades and r.stats["margin_rejections"] == 1
 
 
+def test_every_market_can_trade_on_the_first_bar():
+    class Buy(Once):
+        def on_day(self, ctx, symbol, day):
+            if ctx.completed_days(symbol) == 0:
+                ctx.enter(EntryOrder(symbol, 1, "market", 1))
+
+    bars = {s: daily([(100, 101, 99, 100)] * 4, s) for s in ("A", "B", "C")}
+    r = Engine(Buy(None, None), bars, {s: Instrument(s, leverage=20) for s in bars}, capital=10_000,
+               start_day=int(bars["A"].day[0]), end_day=int(bars["A"].day[-1])).run()
+    assert [t.symbol for t in r.trades] == ["A", "B", "C"] and "margin_rejections" not in r.stats
+
+
 # ---------------------------------------------------------------- Turtle
 def turtle_bars():
     rows = [(100, 102, 98, 100)] * 110  # true range 4 every day, so ATR is 4
