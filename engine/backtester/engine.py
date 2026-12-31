@@ -173,6 +173,12 @@ class Context:
             return 0.0
         return inst.round_lots(risk_money / (stop_distance * inst.contract_size))
 
+    def affordable_lots(self, symbol: str, price: float) -> float:
+        """The largest size the free margin can carry at this price, keeping 5% of it in reserve."""
+        inst = self.instrument(symbol)
+        free = self._e.equity_now * 0.95 - self._e._margin_used()
+        return inst.round_lots(max(0.0, free) * inst.leverage / (price * inst.contract_size))
+
     def enter(self, order: EntryOrder) -> None:
         self._e.markets[order.symbol].state.orders.append(order)
 

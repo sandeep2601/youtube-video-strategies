@@ -48,6 +48,7 @@ const EXIT_NAMES: Record<string, string> = {
   session_end: 'Session ended',
   stop: 'Stop',
   target: 'Target',
+  breakeven: 'Breakeven stop',
 }
 export const setupName = (setup: string) => words(setup).replace(/^./, (c) => c.toUpperCase())
 export const exitName = (reason: string) => EXIT_NAMES[reason] ?? words(reason)
