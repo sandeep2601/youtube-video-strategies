@@ -130,6 +130,7 @@ const MARKET_NAMES: Record<string, string> = {
   XAUUSD: 'Gold',
   XAGUSD: 'Silver',
   BTCUSD: 'Bitcoin',
+  ETHUSD: 'Ethereum',
 }
 const marketNames = (report: Report) =>
   Object.fromEntries(report.config.markets.map((m) => [m, MARKET_NAMES[m] ?? m]))

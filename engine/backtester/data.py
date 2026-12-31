@@ -41,6 +41,7 @@ MARKETS = {m.symbol: m for m in (
     MarketInfo("XAGUSD", "Silver", "metal", "SI=F", "SI=F", ("XAGUSD", "SILVER"),
                "Yahoo data is the front futures contract. Prices jump when the contract rolls."),
     MarketInfo("BTCUSD", "Bitcoin", "crypto", "BTC-USD", "BTC-USD", ("BTCUSD", "BITCOIN"), "Trades seven days a week."),
+    MarketInfo("ETHUSD", "Ethereum", "crypto", "ETH-USD", "ETH-USD", ("ETHUSD", "ETHEREUM"), "Trades seven days a week."),
 )}
 
 # how far back Yahoo serves each bar size, and the longest span of one request (days)

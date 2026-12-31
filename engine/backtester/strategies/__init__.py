@@ -5,10 +5,11 @@ from __future__ import annotations
 from .base import Param, Strategy
 from .fair_pricing import FairPricing
 from .markov import Markov
+from .percoco_open import PercocoOpen
 from .percoco_scalp import PercocoScalp
 from .turtle import Turtle
 
-STRATEGIES: dict[str, type[Strategy]] = {s.slug: s for s in (Turtle, Markov, FairPricing, PercocoScalp)}
+STRATEGIES: dict[str, type[Strategy]] = {s.slug: s for s in (Turtle, Markov, FairPricing, PercocoScalp, PercocoOpen)}
 
 
 def get_strategy(slug: str) -> type[Strategy]:
