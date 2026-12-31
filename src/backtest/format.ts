@@ -46,6 +46,7 @@ const EXIT_NAMES: Record<string, string> = {
   signal_flat: 'Signal ended',
   resized: 'Resized',
   session_end: 'Session ended',
+  time_exit: 'Time limit',
   stop: 'Stop',
   target: 'Target',
   breakeven: 'Breakeven stop',

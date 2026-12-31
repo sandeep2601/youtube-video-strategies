@@ -115,6 +115,17 @@ def test_monthly_starts_rebase_the_account():
     assert r["starts"] == 5 and r["passed"] == 4 and r["median_days_to_pass"] == 8
 
 
+def test_monthly_starts_scale_with_what_the_size_is_based_on():
+    # the account halves in January, then loses 0.6 a day for three days in February: 1.2% of what is left each day
+    path = curve([50] * 31 + [49.4, 48.8, 48.2] + [48.2] * 20, start="2024-01-01")
+    k = next(i for i, d in enumerate(path["day"]) if d >= iso_to_day("2024-02-01"))
+    path["open"] = [{}] * k + [{1: [None, -0.6]}] * 3 + [{}] * (len(path["day"]) - k - 3)
+    rules = {**RULES, "floating_loss_pct": 1}
+    scaled, fixed, highest = (analytics.prop_rolling(path, rules, 100, sized_on=x)["rows"][1] for x in ("equity", "initial", "high_water"))
+    assert scaled["result"] == "failed" and scaled["reason"] == "open loss limit"
+    assert fixed["result"] == highest["result"] == "open"  # 0.6% of 100 is inside the limit
+
+
 def test_open_loss_limit_counts_positions_that_are_still_open_or_just_closed():
     rules = {"floating_loss_pct": 1}
     path = {**curve([100, 100, 100]), "open": [{1: [0.2, -0.6], 2: [0.1, -0.3]}, {1: [0.0, -0.6], 2: [0.0, -0.5]}, {}]}

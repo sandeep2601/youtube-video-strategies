@@ -137,14 +137,15 @@ def buy_and_hold(bars: dict[str, Bars], days: list[int], capital: float, start_d
 
 # -------------------------------------------------------------------- prop-firm rules
 def prop_check(eq: dict[str, list], rules: dict[str, Any], capital: float, *, first: int = 0, scale: float = 1.0,
-               carried: dict[int, float] | None = None) -> dict[str, Any]:
+               shift: float = 0.0, carried: dict[int, float] | None = None) -> dict[str, Any]:
     """Walk the account day by day through a challenge: which rule decides it, and when.
 
     Daily loss uses the worst intraday equity of the day. Daily bars place every market's low at the same moment, so
     the check is stricter than live trading would be. The open-loss limit adds up, for every bar, the worst price of
     each position open in that bar. Trades that followed one another are never added together.
 
-    `first` starts the challenge on a later day of the run, with every amount multiplied by `scale`. `carried` gives the
+    `first` starts the challenge on a later day of the run, with every amount multiplied by `scale` and account values
+    then moved by `shift`. `carried` gives the
     open result of positions held at that moment, by trade id: the challenge treats them as bought at that price."""
     target = rules.get("profit_target_pct")
     daily = rules.get("daily_loss_pct")
@@ -165,9 +166,9 @@ def prop_check(eq: dict[str, list], rules: dict[str, Any], capital: float, *, fi
     for i in range(first, n):
         d, days = eq["day"][i], i - first + 1
         positions = eq["open"][i] if "open" in eq else {}
-        low, high, equity = (eq[key][i] * scale for key in ("low", "high", "equity"))
+        low, high, equity = (eq[key][i] * scale + shift for key in ("low", "high", "equity"))
         # until a carried position closes, its earlier profit is part of the challenge's starting balance
-        balance = (eq["balance"][i] + sum(v for k, v in carried.items() if positions.get(k, (None,))[0] is not None)) * scale
+        balance = (eq["balance"][i] + sum(v for k, v in carried.items() if positions.get(k, (None,))[0] is not None)) * scale + shift
         moments = eq["moments"][i].values() if "moments" in eq else [positions]
         open_loss = 0.0
         for together in moments:
@@ -223,9 +224,13 @@ def prop_check(eq: dict[str, list], rules: dict[str, Any], capital: float, *, fi
     return out
 
 
-def prop_rolling(eq: dict[str, list], rules: dict[str, Any], capital: float) -> dict[str, Any]:
+def prop_rolling(eq: dict[str, list], rules: dict[str, Any], capital: float, *, sized_on: str = "equity") -> dict[str, Any]:
     """Start the same challenge on the first trading day of every month of the run. One start date says little: a
-    strategy can pass from January and fail from March. The account is rebased to the starting capital each time."""
+    strategy can pass from January and fail from March. The account is rebased to the starting capital each time.
+
+    `sized_on` is what the strategy measures its risk on: "equity", "high_water" or "initial". Results are multiplied to
+    fit a new account on that same measure, and the balance is then moved to the starting capital. Multiplying by equity
+    alone would inflate the losses of a run that risks fixed amounts after its account has shrunk."""
     rows, last = [], None
     for i, d in enumerate(eq["day"]):
         month = day_to_iso(d)[:7]
@@ -233,7 +238,9 @@ def prop_rolling(eq: dict[str, list], rules: dict[str, Any], capital: float) -> 
             continue
         last = month
         held = eq["open"][i - 1] if i and "open" in eq else {}
-        r = prop_check(eq, rules, capital, first=i, scale=capital / (eq["equity"][i - 1] if i else capital),
+        begin = eq["equity"][i - 1] if i else capital
+        scale = capital / {"initial": capital, "high_water": max([capital, *eq["equity"][:i]])}.get(sized_on, begin)
+        r = prop_check(eq, rules, capital, first=i, scale=scale, shift=capital - begin * scale,
                        carried={k: end for k, (end, _) in held.items() if end is not None})
         rows.append({"start": day_to_iso(d), "result": r["result"], "reason": r.get("reason"), "days": r["days"]})
     done = [r for r in rows if r["result"] != "open"]

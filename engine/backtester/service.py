@@ -230,7 +230,8 @@ def run_backtest(cfg: RunConfig, bar_store: BarStore, run_store: RunStore,
         rules = cfg.prop_rules.model_dump()
         firm = presets.prop_firm(cfg.prop_firm) if cfg.prop_firm else None
         report["prop"] = {"firm": firm, "rules": rules, "check": analytics.prop_check(result.equity, rules, cfg.capital),
-                          "rolling": analytics.prop_rolling(result.equity, rules, cfg.capital)}
+                          "rolling": analytics.prop_rolling(result.equity, rules, cfg.capital,
+                                                            sized_on=engine.strategy.p.get("risk_basis", "equity"))}
     return run_store.save(cfg.model_dump(mode="json"), report, shown)
 
 
