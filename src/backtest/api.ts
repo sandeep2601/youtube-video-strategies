@@ -1,0 +1,422 @@
+export type ParamValue = string | number | boolean
+
+export type Param = {
+  key: string
+  label: string
+  type: 'int' | 'float' | 'choice' | 'bool' | 'time'
+  default: ParamValue
+  help: string
+  min: number | null
+  max: number | null
+  step: number | null
+  choices: [string, string][]
+  source: 'video' | 'assumption'
+  show_when: [string, string] | null
+  grid: ParamValue[]
+}
+
+export type StrategyMeta = {
+  slug: string
+  video_id: string
+  name: string
+  summary: string
+  params: Param[]
+  markets: string[]
+  timeframes: string[]
+  default_timeframe: string
+  default_years: number
+  range_note: string
+  assumptions: string[]
+  benchmark: {
+    label: string
+    note: string
+    metrics: Record<string, number>
+    day_trading?: Record<string, number>
+    trades_by_market?: Record<string, number>
+  } | null
+}
+
+export const COST_FIELDS = [
+  ['spread', 'Spread'],
+  ['slippage', 'Slippage'],
+  ['commission_per_lot_side', 'Commission / lot / side'],
+  ['swap_long_pct', 'Swap long, % a year'],
+  ['swap_short_pct', 'Swap short, % a year'],
+  ['contract_size', 'Contract size'],
+  ['min_lot', 'Minimum lot'],
+  ['lot_step', 'Lot step'],
+  ['leverage', 'Leverage'],
+] as const
+export type CostField = (typeof COST_FIELDS)[number][0]
+export type InstrumentCosts = Record<CostField, number> & { estimated?: string[] }
+
+export type Broker = {
+  id: string
+  name: string
+  account_type: string
+  note: string
+  checked: string
+  sources: { label: string; url: string }[]
+  instruments: Record<string, InstrumentCosts>
+}
+
+export type PropRules = {
+  profit_target_pct: number | null
+  daily_loss_pct: number | null
+  daily_loss_basis: 'start_balance' | 'max_balance_equity' | 'initial' | null
+  daily_loss_action: 'fail' | 'pause'
+  max_loss_pct: number | null
+  floating_loss_pct?: number | null
+  drawdown_type: 'static' | 'trailing_eod' | 'trailing_intraday'
+  trail_locks_at_start: boolean
+  consistency_pct: number | null
+  min_days: number | null
+  max_days: number | null
+  overnight_allowed: boolean
+  weekend_allowed: boolean
+  flat_by: string | null
+}
+
+export type PropFirm = {
+  id: string
+  firm: string
+  program: string
+  market: string
+  reference_size: number
+  checked: string
+  rules: PropRules
+  note: string
+  unverified: string[]
+  sources: { label: string; url: string }[]
+}
+
+export type Meta = {
+  strategies: StrategyMeta[]
+  markets: { symbol: string; name: string; asset_class: string }[]
+  sources: { id: string; name: string }[]
+  yahoo_days: Record<string, number | null>
+  brokers: Broker[]
+  prop_firms: PropFirm[]
+  objectives: { id: string; name: string }[]
+}
+
+export type RunConfig = {
+  name: string
+  strategy: string
+  params: Record<string, ParamValue>
+  source: string
+  timeframe: string
+  markets: string[]
+  start: string
+  end: string
+  capital: number
+  broker: string
+  costs: Record<string, Partial<Record<CostField, number>>>
+  cost_scaling: 'price' | 'fixed'
+  use_data_spread: boolean
+  prop_firm: string | null
+  prop_rules: PropRules | null
+}
+
+export type RunCard = {
+  id: string
+  created: string
+  name: string
+  strategy: string
+  config: RunConfig
+  broker_name: string
+  card: Record<string, number | null> & { prop?: string }
+}
+
+export type Trade = {
+  id: number
+  symbol: string
+  side: number
+  lots: number
+  entry_ts: number
+  entry_price: number
+  stop: number | null
+  exit_ts: number
+  exit_price: number
+  exit_reason: string
+  gross: number
+  spread_cost: number
+  slippage_cost: number
+  commission: number
+  swap: number
+  net: number
+  r: number | null
+  ambiguous: boolean
+  gap: boolean
+}
+
+type Group = {
+  trades: number
+  win_rate_pct: number | null
+  net_profit: number
+  profit_factor: number | null
+  expectancy_r: number | null
+  swap: number
+  avg_days_held: number | null
+}
+
+export type Summary = Record<string, number | null> & {
+  yearly: { year: number; return_pct: number; max_drawdown_pct: number }[]
+  monthly: { year: number; month: number; return_pct: number }[]
+  by_market: (Group & { market: string })[]
+  by_exit: (Group & { reason: string })[]
+}
+
+export type Percentiles = Record<'p5' | 'p25' | 'p50' | 'p75' | 'p95', number>
+export type Histogram = { edges: number[]; counts: number[] }
+
+export type MonteCarlo = {
+  method: string
+  runs: number
+  sample_size: number
+  final_equity: Percentiles
+  max_drawdown_pct: Percentiles
+  prob_loss_pct: number
+  dd_limit_pct: number
+  prob_dd_over_limit_pct: number
+  prob_halved_pct: number
+  fan: { x: number[]; unit: string } & Record<keyof Percentiles, number[]>
+  final_hist: Histogram
+  dd_hist: Histogram
+  actual: { final_equity: number; max_drawdown_pct: number }
+  prop?: { pass_pct: number; fail_pct: number; open_pct: number }
+}
+
+export type FoldMetrics = {
+  return_pct: number
+  cagr_pct: number | null
+  max_drawdown_pct: number
+  profit_factor: number | null
+  sharpe: number | null
+  trades: number
+}
+
+type Joined = FoldMetrics & { win_rate_pct: number | null; profitable_folds: number }
+
+export type WalkForward = {
+  in_months: number
+  out_months: number
+  anchored: boolean
+  objective_label: string
+  combinations: number
+  backtests: number
+  tuned: string[]
+  base_params: Record<string, ParamValue>
+  folds: {
+    fold: number
+    in_start: string
+    in_end: string
+    out_start: string
+    out_end: string
+    chosen: Record<string, ParamValue>
+    fallback: boolean
+    in: FoldMetrics
+    out: FoldMetrics
+    base_out: FoldMetrics
+  }[]
+  tuned_curve: { day: number[]; equity: number[] }
+  base_curve: { day: number[]; equity: number[] }
+  summary: {
+    tuned: Joined
+    fixed: Joined
+    folds: number
+    distinct_choices: number
+    in_annual_pct: number
+    out_annual_pct: number
+    efficiency_pct: number | null
+  }
+}
+
+export type OptimizeRow = {
+  params: Record<string, number>
+  near?: number | null
+  return_pct: number
+  cagr_pct: number | null
+  max_drawdown_pct: number
+  profit_factor: number | null
+  sharpe: number | null
+  calmar: number | null
+  trades: number
+  win_rate_pct: number | null
+}
+
+export type OptimizeResult = {
+  objective: 'sharpe' | 'calmar' | 'cagr_pct' | 'profit_factor'
+  objective_label: string
+  axes: Record<string, number[]>
+  rows: OptimizeRow[]
+  best: Record<string, number> | null
+  min_trades: number
+  unranked: number
+  original: OptimizeRow
+  search_start: string
+  search_end: string
+  search_years: number
+  hidden_start: string
+  hidden_end: string
+  hidden_months: number
+  combinations: number
+  luck_sharpe: number | null
+}
+
+export type Reveal = {
+  params: Record<string, number>
+  hidden_start: string
+  hidden_end: string
+  opened: string
+  tried_before: number
+  chosen: OptimizeRow & { curve: { day: number[]; equity: number[] } }
+  original: OptimizeRow & { curve: { day: number[]; equity: number[] } }
+}
+
+export type Optimization = { result: OptimizeResult | null; tried: number; reveals: Reveal[] }
+
+export type PropReport = {
+  firm: PropFirm | null
+  rules: PropRules
+  check: {
+    result: 'passed' | 'failed' | 'open'
+    reason?: string
+    day: string | null
+    days: number
+    worst_daily_loss_pct: number
+    worst_open_loss_pct?: number
+    closest_to_limit_pct: number | null
+    paused_days: number
+    overnight_days: number
+  }
+  rolling: {
+    starts: number
+    passed: number
+    failed: number
+    open: number
+    pass_pct: number | null
+    median_days_to_pass: number | null
+    rows: { start: string; result: string; reason: string | null; days: number }[]
+  }
+}
+
+export type DataQuality = {
+  symbol: string
+  timeframe: string
+  bars: number
+  first_day: string
+  last_day: string
+  missing_days: number
+  missing_pct: number
+  jumps: number
+  ticker?: string
+  fetched_at?: string
+  note: string
+}
+
+export type Report = {
+  id: string
+  created: string
+  name: string
+  config: RunConfig
+  summary: Summary
+  warnings: { level: 'high' | 'medium' | 'info'; text: string }[]
+  equity: { day: number[]; equity: number[]; low: number[]; balance: number[] }
+  benchmark: number[]
+  trades: Trade[]
+  instruments: Record<string, InstrumentCosts>
+  data: DataQuality[]
+  source_name: string
+  broker_name: string
+  strategy: StrategyMeta
+  prop?: PropReport
+  monte_carlo: MonteCarlo | null
+  walk_forward: WalkForward | null
+}
+
+export type ChartData = {
+  market: string
+  name: string
+  timeframe: string
+  bars: [number, number, number, number, number][]
+  lines: { name: string; color: string; values: (number | null)[] }[]
+  trades: {
+    id: number
+    side: number
+    entry_time: number
+    exit_time: number
+    entry_price: number
+    exit_price: number
+    net: number
+    r: number | null
+    exit_reason: string
+  }[]
+}
+
+export type Job = {
+  id: string
+  status: 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
+  progress: number
+  message: string
+  result: string | null
+  error: string | null
+}
+
+export type Mt5Status = {
+  company: string
+  server: string
+  currency: string
+  symbols: Record<string, { broker_symbol: string } | null>
+}
+
+export class EngineOffline extends Error {
+  constructor() {
+    super('The backtest engine is not running.')
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(`/api${path}`, init)
+  } catch {
+    throw new EngineOffline()
+  }
+  const json = response.headers.get('content-type')?.includes('json')
+  // the dev server answers for the engine with a plain-text error when the engine is down
+  if (!json) throw new EngineOffline()
+  const body = await response.json()
+  if (!response.ok) {
+    throw new Error(typeof body.detail === 'string' ? body.detail : 'The engine rejected the request.')
+  }
+  return body as T
+}
+
+const send = (method: string, body?: unknown): RequestInit => ({
+  method,
+  headers: { 'content-type': 'application/json' },
+  body: body === undefined ? undefined : JSON.stringify(body),
+})
+
+export const api = {
+  meta: () => request<Meta>('/meta'),
+  mt5: () => request<Mt5Status>('/mt5'),
+  runs: () => request<RunCard[]>('/runs'),
+  run: (id: string) => request<Report>(`/runs/${id}`),
+  rename: (id: string, name: string) => request(`/runs/${id}`, send('PATCH', { name })),
+  remove: (id: string) => request(`/runs/${id}`, send('DELETE')),
+  chart: (id: string, market: string) => request<ChartData>(`/runs/${id}/chart?market=${market}`),
+  backtest: (config: RunConfig) => request<{ job: string }>('/backtests', send('POST', config)),
+  monteCarlo: (id: string, body: unknown) =>
+    request<MonteCarlo>(`/runs/${id}/montecarlo`, send('POST', body)),
+  walkForward: (id: string, body: unknown) =>
+    request<{ job: string }>(`/runs/${id}/walkforward`, send('POST', body)),
+  optimization: (id: string) => request<Optimization>(`/runs/${id}/optimize`),
+  optimize: (id: string, body: unknown) => request<{ job: string }>(`/runs/${id}/optimize`, send('POST', body)),
+  reveal: (id: string, params: Record<string, number>) =>
+    request<{ job: string }>(`/runs/${id}/optimize/reveal`, send('POST', { params })),
+  job: (id: string) => request<Job>(`/jobs/${id}`),
+  cancel: (id: string) => request<Job>(`/jobs/${id}/cancel`, send('POST')),
+  exportUrl: (id: string, format: 'html' | 'xlsx' | 'csv') => `/api/runs/${id}/export?format=${format}`,
+}

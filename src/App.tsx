@@ -1,7 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import { api } from './backtest/api'
+import { useLoad, useRoute } from './backtest/hooks'
 import { analyzedVideos } from './data/videos'
 import type { PendingVideo, VideoReport } from './types'
 import './App.css'
+import './backtest/backtest.css'
+
+const BacktestPage = lazy(() => import('./backtest/BacktestPage'))
+const RunsPage = lazy(() => import('./backtest/RunsPage'))
+const OptimizePage = lazy(() => import('./backtest/OptimizePage'))
+const RunPage = lazy(() => import('./backtest/RunPage'))
 
 const STORAGE_KEY = 'youtube-video-strategies-pending'
 const MENU_KEY = 'youtube-video-strategies-menu-collapsed'
@@ -51,6 +59,39 @@ function statusLabel(status: VideoReport['factChecks'][number]['status']) {
 }
 
 export default function App() {
+  const route = useRoute()
+  const link = (href: string, label: string, active: boolean) => (
+    <a href={href} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}>
+      {label}
+    </a>
+  )
+  return (
+    <div className="app">
+      <nav className="app-nav" aria-label="Main">
+        {link('#/', 'Strategies', route.page === 'library')}
+        {link('#/backtest', 'Backtest', route.page === 'backtest')}
+        {link('#/optimize', 'Optimize', route.page === 'optimize')}
+        {link('#/runs', 'Saved runs', route.page === 'runs' || route.page === 'run')}
+      </nav>
+      {/* stays mounted so the open report is still there after visiting another page */}
+      <div className="library" hidden={route.page !== 'library'}>
+        <Library />
+      </div>
+      {route.page !== 'library' && (
+        <main className="page">
+          <Suspense fallback={<p className="loading">Loading…</p>}>
+            {route.page === 'backtest' && <BacktestPage strategy={route.strategy} from={route.from} set={route.set} />}
+            {route.page === 'optimize' && <OptimizePage id={route.id} />}
+            {route.page === 'runs' && <RunsPage />}
+            {route.page === 'run' && <RunPage id={route.id} tab={route.tab} />}
+          </Suspense>
+        </main>
+      )}
+    </div>
+  )
+}
+
+function Library() {
   const [pending, setPending] = useState<PendingVideo[]>(() => loadPending())
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState(analyzedVideos[0]?.id ?? '')
@@ -266,6 +307,9 @@ function ReportView({
   section: SectionId
   onSectionChange: (section: SectionId) => void
 }) {
+  // only strategies the engine can test get a link; without the engine the library works as before
+  const meta = useLoad(api.meta, 'meta')
+  const testable = meta.data?.strategies.find((s) => s.video_id === video.id)
   return (
     <article className="report">
       <header className="report-header">
@@ -280,6 +324,11 @@ function ReportView({
         <a href={video.url} target="_blank" rel="noreferrer">
           Open on YouTube
         </a>
+        {testable && (
+          <a className="backtest-link" href={`#/backtest/${testable.slug}`}>
+            Backtest this strategy
+          </a>
+        )}
       </header>
 
       <div className="stat-grid">

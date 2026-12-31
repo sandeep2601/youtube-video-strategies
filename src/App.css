@@ -1,5 +1,5 @@
 .shell {
-  height: 100vh;
+  height: 100%;
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
   background: #f4efe6;
@@ -14,7 +14,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -79,6 +79,11 @@
   margin: 0;
   color: #b7c0cc;
   font-size: 14px;
+}
+
+.meta,
+.topbar p {
+  color: #6d6458;
 }
 
 .search,
@@ -181,7 +186,7 @@
 
 .workbook {
   padding: 28px 36px 48px;
-  height: 100vh;
+  height: 100%;
   overflow: auto;
 }
 
@@ -344,7 +349,7 @@ th {
     position: fixed;
     inset: 0 auto 0 0;
     width: min(88vw, 320px);
-    height: 100vh;
+    height: 100%;
     z-index: 20;
   }
 
@@ -359,7 +364,7 @@ th {
 
   .workbook {
     padding: 16px;
-    height: 100vh;
+    height: 100%;
     overflow: auto;
   }
 

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "icmarkets",
+    "name": "IC Markets",
+    "account_type": "Raw Spread, MT5",
+    "note": "Global (Seychelles) entity; one silver lot is 1,000 oz here, not 5,000. Swaps are the USD-per-night terminal values read on 2026-12-31, annualised with 30 December closes; the index swaps are high (about -10%) and change often, so check them in the terminal.",
+    "checked": "2026-12-31",
+    "sources": [
+      {"label": "IC Markets: spreads and commissions", "url": "https://www.ic.com/en/trading-pricing/spreads"},
+      {"label": "IC Markets: leverage and margin", "url": "https://www.ic.com/en/trading-pricing/leverage-margin"},
+      {"label": "MetaTrader VPS: IC Markets MT5 contract specs (measured 2026-08-25)", "url": "https://metatrader-vps.com/broker-data/brokers/ic-markets/"},
+      {"label": "IBfxw: IC Markets live spreads and swaps (2026-12-31)", "url": "https://www.ibfxw.com/en/spreads/ic-markets/"},
+      {"label": "FX Live: silver specs and swaps by broker", "url": "https://fxlive.trading/symbols/xagusd"},
+      {"label": "Index closes, 2026-12-30 (swap conversion)", "url": "https://proveyouredge.com/articles/cross-asset-market-briefing-2026-12-31"},
+      {"label": "Gold and silver closes, 2026-12-30 (swap conversion)", "url": "https://metalcharts.org/market-report/2026-12-30"}
+    ],
+    "instruments": {
+      "US500": {"broker_symbol": "US500", "contract_size": 1, "min_lot": 0.1, "lot_step": 0.1, "tick_size": 0.01, "spread": 0.49, "commission_per_lot_side": 0, "swap_long_pct": -10.21, "swap_short_pct": -0.9, "slippage": 0.3, "leverage": 500, "estimated": ["slippage"]},
+      "USTEC": {"broker_symbol": "USTEC", "contract_size": 1, "min_lot": 0.1, "lot_step": 0.1, "tick_size": 0.01, "spread": 1.81, "commission_per_lot_side": 0, "swap_long_pct": -10.19, "swap_short_pct": -0.89, "slippage": 1.5, "leverage": 500, "estimated": ["slippage"]},
+      "XAUUSD": {"broker_symbol": "XAUUSD", "contract_size": 100, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 0.09, "commission_per_lot_side": 3.5, "swap_long_pct": -5.37, "swap_short_pct": 3.54, "slippage": 0.15, "leverage": 2000, "estimated": ["slippage"]},
+      "XAGUSD": {"broker_symbol": "XAGUSD", "contract_size": 1000, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.001, "spread": 0.03, "commission_per_lot_side": 3.5, "swap_long_pct": -5.37, "swap_short_pct": 3.52, "slippage": 0.015, "leverage": 1000, "estimated": ["slippage"]},
+      "BTCUSD": {"broker_symbol": "BTCUSD", "contract_size": 1, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 12.01, "commission_per_lot_side": 0, "swap_long_pct": -20.0, "swap_short_pct": 0.0, "slippage": 15, "leverage": 500, "estimated": ["slippage"]}
+    }
+  },
+  {
+    "id": "pepperstone",
+    "name": "Pepperstone",
+    "account_type": "Razor, MT5",
+    "note": "Retail leverage of the Bahamas (SCB) entity; commission applies to gold only, and some accounts show symbols with a .p suffix. Metal and BTC spreads are Pepperstone's August 2026 averages, and metal swaps are USD-per-night values from 2026-11-20 annualised with that day's closes.",
+    "checked": "2026-12-31",
+    "sources": [
+      {"label": "Pepperstone: index spreads (updated 2026-12-31)", "url": "https://pepperstone.com/en/markets/indices"},
+      {"label": "Pepperstone: commodity spreads", "url": "https://pepperstone.com/en/markets/commodities/spreads"},
+      {"label": "Pepperstone: crypto spreads", "url": "https://pepperstone.com/en/markets/cryptocurrencies/spreads"},
+      {"label": "Pepperstone: costs, commission and swap formulas", "url": "https://pepperstone.com/en/trading/costs-and-fees"},
+      {"label": "Pepperstone: SCB retail tiered margins, September 2026", "url": "https://eu-assets.contentstack.com/v3/assets/bltd74737b907a31bbb/bltaa175e9ef051ebaa/Tiered_Margin_Table_SCB_RETAIL_v2.pdf"},
+      {"label": "FX Live: S&P 500 specs and swaps by broker", "url": "https://fxlive.trading/symbols/us500"},
+      {"label": "FX Live: Nasdaq 100 specs and swaps by broker", "url": "https://fxlive.trading/symbols/us100"},
+      {"label": "FX Live: gold specs by broker", "url": "https://fxlive.trading/symbols/xauusd"},
+      {"label": "FX Live: silver specs by broker", "url": "https://fxlive.trading/symbols/xagusd"},
+      {"label": "FX Live: Bitcoin specs and swaps by broker", "url": "https://fxlive.trading/symbols/btcusd"},
+      {"label": "IBfxw: Pepperstone raw-account swaps (2026-11-20)", "url": "https://www.ibfxw.com/en/spreads/pepperstone/"},
+      {"label": "Gold and silver closes, 2026-11-20 (swap conversion)", "url": "https://metalcharts.org/market-report/2026-11-20"}
+    ],
+    "instruments": {
+      "US500": {"broker_symbol": "US500", "contract_size": 1, "min_lot": 0.1, "lot_step": 0.1, "tick_size": 0.1, "spread": 0.4, "commission_per_lot_side": 0, "swap_long_pct": -6.6, "swap_short_pct": 1.6, "slippage": 0.3, "leverage": 200, "estimated": ["lot_step", "slippage"]},
+      "USTEC": {"broker_symbol": "NAS100", "contract_size": 1, "min_lot": 0.1, "lot_step": 0.1, "tick_size": 0.1, "spread": 1.0, "commission_per_lot_side": 0, "swap_long_pct": -6.6, "swap_short_pct": 1.6, "slippage": 1.5, "leverage": 200, "estimated": ["lot_step", "slippage"]},
+      "XAUUSD": {"broker_symbol": "XAUUSD", "contract_size": 100, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 0.12, "commission_per_lot_side": 3.5, "swap_long_pct": -8.1, "swap_short_pct": 2.65, "slippage": 0.15, "leverage": 200, "estimated": ["lot_step", "slippage"]},
+      "XAGUSD": {"broker_symbol": "XAGUSD", "contract_size": 5000, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.001, "spread": 0.029, "commission_per_lot_side": 0, "swap_long_pct": -11.81, "swap_short_pct": 3.45, "slippage": 0.015, "leverage": 50, "estimated": ["lot_step", "slippage"]},
+      "BTCUSD": {"broker_symbol": "BTCUSD", "contract_size": 1, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 9, "commission_per_lot_side": 0, "swap_long_pct": -14.0, "swap_short_pct": 2.0, "slippage": 15, "leverage": 20, "estimated": ["lot_step", "slippage"]}
+    }
+  },
+  {
+    "id": "fxpro",
+    "name": "FxPro",
+    "account_type": "Raw+, MT5",
+    "note": "Raw+ account, which FxPro's comparison page now calls Zero and lists at 5 USD per side on gold, while its other pages still say 3.50 (used here). BTC and Nasdaq carry a commission instead of most of the spread; swaps are terminal values from 2026-12-30, with index and metal swaps annualised at that day's closes, and leverage is for Bahamas retail clients.",
+    "checked": "2026-12-31",
+    "sources": [
+      {"label": "FxPro: commission on FX and metals", "url": "https://www.fxpro.com/fxpro-platform-order-execution"},
+      {"label": "FxPro: account comparison", "url": "https://www.fxpro.com/trading-platforms/comparison"},
+      {"label": "FxPro: S&P 500 spot index conditions", "url": "https://www.fxpro.com/trading/indices/usspx500"},
+      {"label": "FxPro: Nasdaq 100 spot index conditions", "url": "https://www.fxpro.com/trading/indices/usndaq100"},
+      {"label": "FxPro: silver conditions", "url": "https://www.fxpro.com/trading/metals/silver"},
+      {"label": "FxPro: Bitcoin conditions", "url": "https://www.fxpro.com/trading/cryptocurrencies/btcusd"},
+      {"label": "FxPro Global Markets: retail leverage", "url": "https://fxprorepo.blob.core.windows.net/repo/website/assets/docs/Leverage-information-page/leverage_gm_retail.pdf"},
+      {"label": "IBfxw: FxPro live spreads and swaps (2026-12-30)", "url": "https://www.ibfxw.com/en/spreads/fxpro/"},
+      {"label": "GoodIB: FxPro Raw+ quotes, commissions and swaps", "url": "https://www.goodib.com/spread_fxpro_raw/"},
+      {"label": "Finance Magnates RU: Nasdaq commission of 0.75 USD per side", "url": "https://rus.financemagnates.com/fxpro-predlagaet-nulevye-spredy-na-kriptovalyuty-i-fondovye-indeksy/"},
+      {"label": "BeInCrypto: Raw+ Bitcoin commission of 5 USD per side", "url": "https://beincrypto.com/guides/6-best-crypto-cfd-brokers-in-2026/"},
+      {"label": "MetaTrader VPS: FxPro contract specs (measured 2026-08-25)", "url": "https://metatrader-vps.com/broker-data/brokers/fxpro-markets-ltd/"},
+      {"label": "Index closes, 2026-12-30 (swap conversion)", "url": "https://proveyouredge.com/articles/cross-asset-market-briefing-2026-12-31"},
+      {"label": "Gold and silver closes, 2026-12-30 (swap conversion)", "url": "https://metalcharts.org/market-report/2026-12-30"}
+    ],
+    "instruments": {
+      "US500": {"broker_symbol": "#USSPX500", "contract_size": 1, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 1.02, "commission_per_lot_side": 0, "swap_long_pct": -6.65, "swap_short_pct": 1.17, "slippage": 0.3, "leverage": 200, "estimated": ["tick_size", "slippage"]},
+      "USTEC": {"broker_symbol": "#USNDAQ100", "contract_size": 1, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 0.64, "commission_per_lot_side": 0.75, "swap_long_pct": -6.84, "swap_short_pct": 1.2, "slippage": 1.5, "leverage": 200, "estimated": ["tick_size", "slippage"]},
+      "XAUUSD": {"broker_symbol": "GOLD", "contract_size": 100, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 0.18, "commission_per_lot_side": 3.5, "swap_long_pct": -7.17, "swap_short_pct": 1.77, "slippage": 0.15, "leverage": 200, "estimated": ["slippage"]},
+      "XAGUSD": {"broker_symbol": "SILVER", "contract_size": 5000, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.001, "spread": 0.024, "commission_per_lot_side": 3.5, "swap_long_pct": -9.24, "swap_short_pct": 1.67, "slippage": 0.015, "leverage": 200, "estimated": ["slippage"]},
+      "BTCUSD": {"broker_symbol": "BITCOIN", "contract_size": 1, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 0, "commission_per_lot_side": 5, "swap_long_pct": -30.0, "swap_short_pct": -10.0, "slippage": 15, "leverage": 20, "estimated": ["slippage"]}
+    }
+  },
+  {
+    "id": "generic",
+    "name": "Generic (conservative)",
+    "account_type": "Generic CFD account",
+    "note": "Not a real broker: round values set slightly worse than the worst of the three presets above on all-in trading cost, swap and leverage. Every number here is an estimate.",
+    "checked": "2026-12-31",
+    "sources": [],
+    "instruments": {
+      "US500": {"broker_symbol": "US500", "contract_size": 1, "min_lot": 0.1, "lot_step": 0.1, "tick_size": 0.1, "spread": 1.2, "commission_per_lot_side": 0, "swap_long_pct": -10.5, "swap_short_pct": -1.0, "slippage": 0.5, "leverage": 100, "estimated": ["contract_size", "min_lot", "lot_step", "tick_size", "spread", "commission_per_lot_side", "swap_long_pct", "swap_short_pct", "slippage", "leverage"]},
+      "USTEC": {"broker_symbol": "USTEC", "contract_size": 1, "min_lot": 0.1, "lot_step": 0.1, "tick_size": 0.1, "spread": 2.5, "commission_per_lot_side": 0, "swap_long_pct": -10.5, "swap_short_pct": -1.0, "slippage": 2.0, "leverage": 100, "estimated": ["contract_size", "min_lot", "lot_step", "tick_size", "spread", "commission_per_lot_side", "swap_long_pct", "swap_short_pct", "slippage", "leverage"]},
+      "XAUUSD": {"broker_symbol": "XAUUSD", "contract_size": 100, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 0.25, "commission_per_lot_side": 4, "swap_long_pct": -8.5, "swap_short_pct": 1.5, "slippage": 0.2, "leverage": 100, "estimated": ["contract_size", "min_lot", "lot_step", "tick_size", "spread", "commission_per_lot_side", "swap_long_pct", "swap_short_pct", "slippage", "leverage"]},
+      "XAGUSD": {"broker_symbol": "XAGUSD", "contract_size": 5000, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.001, "spread": 0.04, "commission_per_lot_side": 4, "swap_long_pct": -12.0, "swap_short_pct": 1.5, "slippage": 0.02, "leverage": 25, "estimated": ["contract_size", "min_lot", "lot_step", "tick_size", "spread", "commission_per_lot_side", "swap_long_pct", "swap_short_pct", "slippage", "leverage"]},
+      "BTCUSD": {"broker_symbol": "BTCUSD", "contract_size": 1, "min_lot": 0.01, "lot_step": 0.01, "tick_size": 0.01, "spread": 25, "commission_per_lot_side": 0, "swap_long_pct": -32.0, "swap_short_pct": -12.0, "slippage": 20, "leverage": 10, "estimated": ["contract_size", "min_lot", "lot_step", "tick_size", "spread", "commission_per_lot_side", "swap_long_pct", "swap_short_pct", "slippage", "leverage"]}
+    }
+  }
+]

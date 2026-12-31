@@ -1,0 +1,253 @@
+[
+  {
+    "id": "quanttekel-2step",
+    "firm": "Quant Tekel",
+    "program": "QT Two (QT Funded), 2-step, phase 1",
+    "market": "CFD",
+    "reference_size": 100000,
+    "checked": "2026-12-31",
+    "rules": {
+      "profit_target_pct": 8.0,
+      "daily_loss_pct": 4.0,
+      "daily_loss_basis": "initial",
+      "max_loss_pct": 8.0,
+      "floating_loss_pct": 1.0,
+      "drawdown_type": "static",
+      "trail_locks_at_start": false,
+      "consistency_pct": null,
+      "min_days": 4,
+      "max_days": null,
+      "overnight_allowed": true,
+      "weekend_allowed": true,
+      "flat_by": null
+    },
+    "note": "Phase 2 has a 5% target with the same limits and another 4 trading days. Loss limits are measured on equity, including open profit and loss, commission and swaps. The Terms and the FAQ also cap total floating loss at 1% of the account at any time, in the evaluation as well as when funded, as a hard breach; the QT Two help article says that cap applies to funded accounts only. The Terms say they prevail over help articles, so the check applies the 1% cap; clear it if the firm confirms it does not apply to your evaluation. The Terms and FAQ also require a stop loss within 60 seconds of opening, while the help article limits that to funded accounts. Total exposure must stay below 75% of the daily limit. Opening or closing within 5 minutes either side of restricted high-impact news forfeits the profit. An account with no trade for 14 calendar days is closed. Older pages on support.quanttekel.com describe earlier programmes with different numbers (7% or 8% target and 10% maximum loss); the Terms list only QT One, QT Two, QT Power and QT Instant as on sale.",
+    "unverified": [],
+    "sources": [
+      {"label": "QT Funded Terms and Conditions, clauses 10, 11, 14, 16 and Schedule 2", "url": "https://qtfunded.quanttekel.com/terms-of-service.html"},
+      {"label": "QT Two product page", "url": "https://qtfunded.quanttekel.com/qt-two.html"},
+      {"label": "QT Funded FAQ", "url": "https://qtfunded.quanttekel.com/faq.html"},
+      {"label": "QT TWO help article", "url": "https://support.qtfunded.com/support/articles/9000000000002-qt-two"}
+    ]
+  },
+  {
+    "id": "quanttekel-1step",
+    "firm": "Quant Tekel",
+    "program": "QT One (QT Funded), 1-step",
+    "market": "CFD",
+    "reference_size": 100000,
+    "checked": "2026-12-31",
+    "rules": {
+      "profit_target_pct": 6.0,
+      "daily_loss_pct": 3.0,
+      "daily_loss_basis": "max_balance_equity",
+      "max_loss_pct": 6.0,
+      "floating_loss_pct": 1.0,
+      "drawdown_type": "trailing_intraday",
+      "trail_locks_at_start": false,
+      "consistency_pct": null,
+      "min_days": null,
+      "max_days": null,
+      "overnight_allowed": true,
+      "weekend_allowed": true,
+      "flat_by": null
+    },
+    "note": "The daily limit is a fixed 3% of the initial balance, subtracted from the higher of the previous day's closing balance or closing equity. No basis option matches that exactly: max_balance_equity has the right starting point, but if the backtester takes 3% of the current value instead of the initial size, the limit is slightly too generous once in profit. The current pages say the 6% floor rises as the account makes new highs but do not say whether intraday equity counts or whether the floor ever stops; trailing_intraday without a lock is the stricter reading and matches an older Quant Tekel 1-step article (highest balance or equity). A QT launch PDF calls the 6% limit static, against the Terms, the product page and the help article. The Terms and FAQ cap total floating loss at 1% of the account at any time, including in the evaluation, as a hard breach; the help article says funded accounts only. The check applies the cap, because the Terms prevail; clear it if the firm confirms it does not apply. Total exposure must stay below 75% of the daily limit. An account with no trade for 7 calendar days is closed.",
+    "unverified": ["drawdown_type", "trail_locks_at_start"],
+    "sources": [
+      {"label": "QT Funded Terms and Conditions, clauses 10, 11, 14, 16 and Schedule 2", "url": "https://qtfunded.quanttekel.com/terms-of-service.html"},
+      {"label": "QT One product page", "url": "https://qtfunded.quanttekel.com/qt-one.html"},
+      {"label": "QT Funded FAQ", "url": "https://qtfunded.quanttekel.com/faq.html"},
+      {"label": "QT ONE help article", "url": "https://support.qtfunded.com/support/articles/9000000000001-qt-one"},
+      {"label": "Older 1-step drawdown article (earlier programme)", "url": "https://support.quanttekel.com/support/solutions/articles/202000084070-1-step-drawdown-max-daily"}
+    ]
+  },
+  {
+    "id": "instantfunding-2phase",
+    "firm": "Instant Funding",
+    "program": "Two-Phase, phase 1",
+    "market": "CFD",
+    "reference_size": 100000,
+    "checked": "2026-12-31",
+    "rules": {
+      "profit_target_pct": 8.0,
+      "daily_loss_pct": 5.0,
+      "daily_loss_basis": "max_balance_equity",
+      "max_loss_pct": 10.0,
+      "drawdown_type": "static",
+      "trail_locks_at_start": false,
+      "consistency_pct": null,
+      "min_days": 3,
+      "max_days": null,
+      "overnight_allowed": true,
+      "weekend_allowed": true,
+      "flat_by": null
+    },
+    "note": "This is the firm behind MT5 server IFPro-Trade: its own site names IF Pro Ltd as the company behind Instant Funding, and third-party server lists tie IFPro-Trade to IF Pro Ltd. No page on the firm's own site was found that prints the server name. Phase 2 has a 5% target with the same limits. The daily limit is reset at 17:00 EST from the higher of balance and equity; the home page describes it more loosely as a percentage of balance. The 40% best-day rule applies to payouts, not to passing. A single trade idea (same instrument and direction) may not risk or lose more than 50% of the starting daily limit, which is a hard breach. Maximum lot sizes apply per asset class. Trades within 4 minutes either side of major news are restricted without an add-on. Weekend holding is allowed in both challenge phases according to the programme page and the home page, but a general help article says positions are closed before the weekend unless an add-on was bought. An account with no trade for 60 days is closed.",
+    "unverified": [],
+    "sources": [
+      {"label": "Two-Phase help page", "url": "https://instantfunding.com/help/two-phase/"},
+      {"label": "How daily loss is calculated", "url": "https://instantfunding.com/help/how-daily-loss-is-calculated/"},
+      {"label": "How max loss is calculated", "url": "https://instantfunding.com/help/how-max-loss-is-calculated/"},
+      {"label": "Instant Funding home page (programme comparison)", "url": "https://instantfunding.com/"},
+      {"label": "Weekend holding article (conflicts with the programme page)", "url": "https://instantfunding.com/help/weekend-holding-swing-trading/"},
+      {"label": "Third-party MT5 server list: IF Pro Ltd, IFPro-Trade", "url": "https://mtbridge.in/brokers"}
+    ]
+  },
+  {
+    "id": "instantfunding-1phase-pro",
+    "firm": "Instant Funding",
+    "program": "One-Phase Pro",
+    "market": "CFD",
+    "reference_size": 100000,
+    "checked": "2026-12-31",
+    "rules": {
+      "profit_target_pct": 10.0,
+      "daily_loss_pct": 3.0,
+      "daily_loss_basis": "max_balance_equity",
+      "max_loss_pct": 8.0,
+      "drawdown_type": "static",
+      "trail_locks_at_start": false,
+      "consistency_pct": null,
+      "min_days": 3,
+      "max_days": null,
+      "overnight_allowed": true,
+      "weekend_allowed": true,
+      "flat_by": null
+    },
+    "note": "This is the firm behind MT5 server IFPro-Trade (see the Two-Phase entry for the evidence). The daily limit is reset at 17:00 EST from the higher of balance and equity; the home page describes it more loosely as a percentage of balance. The 40% best-day rule applies to payouts, not to passing. A single trade idea (same instrument and direction) may not risk or lose more than 50% of the starting daily limit, about 1.5% of the account, which is a hard breach. Trades within 4 minutes either side of major news are restricted without the Swing add-on. Weekend holding is allowed during the challenge according to the programme page and the home page, but a general help article says positions are closed before the weekend unless an add-on was bought. The home page offers add-ons that lower the target to 8% or remove the minimum trading days. An account with no trade for 60 days is closed.",
+    "unverified": [],
+    "sources": [
+      {"label": "One-Phase Pro help page", "url": "https://instantfunding.com/help/one-phase/"},
+      {"label": "How daily loss is calculated", "url": "https://instantfunding.com/help/how-daily-loss-is-calculated/"},
+      {"label": "How max loss is calculated", "url": "https://instantfunding.com/help/how-max-loss-is-calculated/"},
+      {"label": "Instant Funding home page (programme comparison)", "url": "https://instantfunding.com/"},
+      {"label": "Weekend holding article (conflicts with the programme page)", "url": "https://instantfunding.com/help/weekend-holding-swing-trading/"}
+    ]
+  },
+  {
+    "id": "apex-50k-eod",
+    "firm": "Apex Trader Funding",
+    "program": "50K evaluation, end-of-day drawdown",
+    "market": "futures",
+    "reference_size": 50000,
+    "checked": "2026-12-31",
+    "rules": {
+      "profit_target_pct": 6.0,
+      "daily_loss_pct": 2.0,
+      "daily_loss_basis": "initial",
+      "max_loss_pct": 4.0,
+      "drawdown_type": "trailing_eod",
+      "trail_locks_at_start": false,
+      "consistency_pct": null,
+      "min_days": null,
+      "max_days": 30,
+      "overnight_allowed": false,
+      "weekend_allowed": false,
+      "flat_by": "16:59"
+    },
+    "note": "In dollars: $3,000 target, $1,000 daily limit, $2,000 maximum drawdown, up to 6 contracts. Reaching the daily limit closes positions and pauses trading until 18:00 ET; it does not fail the account. The drawdown floor is recalculated at 16:59:59 ET and is enforced in real time during the next session. In evaluations the floor does not stop at the starting balance: on Rithmic and WealthCharts it stops at $53,000, and on Tradovate it never stops. The stop at $50,100 applies to funded Performance Accounts only. The 30 days are calendar days from purchase. Agricultural contracts must be closed earlier. The User Agreement requires orders to be entered manually and prohibits automated order entry, which matters for any automated strategy. These are the rules for accounts sold since March 2026; the home page also advertises older Legacy accounts for a limited time, with a $2,500 intraday trailing drawdown at 50K.",
+    "unverified": [],
+    "sources": [
+      {"label": "EOD Evaluations", "url": "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/"},
+      {"label": "EOD Drawdown Explained", "url": "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-drawdown-explained/"},
+      {"label": "Daily Loss Limit Explained", "url": "https://apextraderfunding.com/help-center/additional-helpful-items/daily-loss-limit-explained/"},
+      {"label": "Futures Trading Times", "url": "https://apextraderfunding.com/help-center/getting-started/futures-trading-times/"},
+      {"label": "User Agreement", "url": "https://dashboard.apextraderfunding.com/agreement/user-agreement"}
+    ]
+  },
+  {
+    "id": "apex-50k-intraday",
+    "firm": "Apex Trader Funding",
+    "program": "50K evaluation, intraday trailing drawdown",
+    "market": "futures",
+    "reference_size": 50000,
+    "checked": "2026-12-31",
+    "rules": {
+      "profit_target_pct": 6.0,
+      "daily_loss_pct": null,
+      "daily_loss_basis": null,
+      "max_loss_pct": 4.0,
+      "drawdown_type": "trailing_intraday",
+      "trail_locks_at_start": false,
+      "consistency_pct": null,
+      "min_days": null,
+      "max_days": 30,
+      "overnight_allowed": false,
+      "weekend_allowed": false,
+      "flat_by": "16:59"
+    },
+    "note": "In dollars: $3,000 target, $2,000 maximum drawdown, up to 6 contracts, no daily loss limit. The floor follows the highest balance in real time, including open profit. In evaluations it does not stop at the starting balance: on Rithmic and WealthCharts it stops at $53,000, and on Tradovate it never stops. The stop at $50,100 applies to funded Performance Accounts only. The 30 days are calendar days from purchase. Agricultural contracts must be closed earlier. The User Agreement requires orders to be entered manually and prohibits automated order entry, which matters for any automated strategy.",
+    "unverified": [],
+    "sources": [
+      {"label": "Intraday Trailing Drawdown Evaluations", "url": "https://apextraderfunding.com/help-center/evaluation-accounts-ea/intraday-trailing-drawdown-evaluations/"},
+      {"label": "Intraday Trailing Drawdown Explained", "url": "https://apextraderfunding.com/help-center/intraday-trailing-drawdown-accounts/intraday-trailing-drawdown-explained/"},
+      {"label": "Futures Trading Times", "url": "https://apextraderfunding.com/help-center/getting-started/futures-trading-times/"},
+      {"label": "User Agreement", "url": "https://dashboard.apextraderfunding.com/agreement/user-agreement"}
+    ]
+  },
+  {
+    "id": "lucid-50k-pro",
+    "firm": "Lucid Trading",
+    "program": "LucidPro 50K evaluation, daily loss limit on",
+    "market": "futures",
+    "reference_size": 50000,
+    "checked": "2026-12-31",
+    "rules": {
+      "profit_target_pct": 6.0,
+      "daily_loss_pct": 2.4,
+      "daily_loss_basis": "initial",
+      "max_loss_pct": 4.0,
+      "drawdown_type": "trailing_eod",
+      "trail_locks_at_start": true,
+      "consistency_pct": null,
+      "min_days": null,
+      "max_days": null,
+      "overnight_allowed": false,
+      "weekend_allowed": false,
+      "flat_by": "16:45"
+    },
+    "note": "In dollars: $3,000 target, $1,200 daily limit, $2,000 maximum loss, up to 4 minis or 40 micros. The daily limit is optional at checkout; set daily_loss_pct to null for the version without it. Reaching the daily limit pauses trading until the next session and does not fail the account. The help pages give the daily amount but do not say what it is measured from or whether open losses count, so measuring from the day-start balance is an assumption. The floor follows the highest closing balance and locks at $50,100 once the account passes $52,100. Positions still open at 16:45 are closed automatically without failing the account; the page says EST, read here as New York time. The 40% consistency rule applies to funded payouts, not to the evaluation, which can be passed in one day.",
+    "unverified": ["daily_loss_basis"],
+    "sources": [
+      {"label": "LucidPro Evaluation Account", "url": "https://support.lucidtrading.com/en/articles/12890029-lucidpro-evaluation-account"},
+      {"label": "LucidPro Drawdown", "url": "https://support.lucidtrading.com/en/articles/12890136-lucidpro-drawdown"},
+      {"label": "LucidPro Daily Loss Limit", "url": "https://support.lucidtrading.com/en/articles/12890122-lucidpro-daily-loss-limit"},
+      {"label": "LucidPro Customization", "url": "https://support.lucidtrading.com/en/articles/16226068-lucidpro-customization"},
+      {"label": "LucidPro Consistency Percentage", "url": "https://support.lucidtrading.com/en/articles/12890109-lucidpro-consistency-percentage"},
+      {"label": "Allowed Trading Times", "url": "https://support.lucidtrading.com/en/articles/11404729-allowed-trading-times"}
+    ]
+  },
+  {
+    "id": "lucid-50k-flex",
+    "firm": "Lucid Trading",
+    "program": "LucidFlex 50K evaluation, daily loss limit on, 40% consistency",
+    "market": "futures",
+    "reference_size": 50000,
+    "checked": "2026-12-31",
+    "rules": {
+      "profit_target_pct": 6.0,
+      "daily_loss_pct": 2.4,
+      "daily_loss_basis": "initial",
+      "max_loss_pct": 4.0,
+      "drawdown_type": "trailing_eod",
+      "trail_locks_at_start": true,
+      "consistency_pct": 40.0,
+      "min_days": null,
+      "max_days": null,
+      "overnight_allowed": false,
+      "weekend_allowed": false,
+      "flat_by": "16:45"
+    },
+    "note": "In dollars: $3,000 target, $2,000 maximum loss, up to 4 minis or 40 micros. This is the cheapest configuration. The help pages confirm an optional daily loss limit but do not print its amount; $1,200 comes from third-party sites that cite Lucid's checkout. Set daily_loss_pct to null for the version without it, and consistency_pct to 50 for the paid add-on. Reaching the daily limit pauses trading until the next session and does not fail the account. Exceeding the consistency limit does not fail the account either; trading continues until the best day is back within it. There is no stated minimum number of days, but 40% consistency means at least 3 trading days in practice. The floor follows the highest closing balance and locks at $50,100 once the account passes $52,100. Positions still open at 16:45 are closed automatically without failing the account; the page says EST, read here as New York time.",
+    "unverified": ["daily_loss_pct", "daily_loss_basis"],
+    "sources": [
+      {"label": "LucidFlex Evaluation Account", "url": "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account"},
+      {"label": "LucidFlex Drawdown", "url": "https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown.md"},
+      {"label": "LucidFlex Consistency Percentage", "url": "https://support.lucidtrading.com/en/articles/12945805-lucidflex-consistency-percentage"},
+      {"label": "LucidFlex Customization", "url": "https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization"},
+      {"label": "Allowed Trading Times", "url": "https://support.lucidtrading.com/en/articles/11404729-allowed-trading-times"},
+      {"label": "Third-party source for the $1,200 daily limit", "url": "https://propfirmwiz.com/programs/lucid-trading-lucidflex-dll-on-50k/"}
+    ]
+  }
+]

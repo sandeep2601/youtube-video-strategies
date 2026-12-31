@@ -1,0 +1,18 @@
+"""Every strategy the dashboard can backtest. Add a module here to make a strategy available."""
+
+from __future__ import annotations
+
+from .base import Param, Strategy
+from .turtle import Turtle
+
+STRATEGIES: dict[str, type[Strategy]] = {s.slug: s for s in (Turtle,)}
+
+
+def get_strategy(slug: str) -> type[Strategy]:
+    try:
+        return STRATEGIES[slug]
+    except KeyError:
+        raise ValueError(f"unknown strategy: {slug}") from None
+
+
+__all__ = ["STRATEGIES", "Param", "Strategy", "get_strategy"]

@@ -1,16 +1,62 @@
 # Youtube Video Strategies
 
-A local workbook for YouTube video strategy analysis reports.
+A local workbook for YouTube trading-strategy videos: a report on each video, and a backtester for the strategies that can be tested.
 
-- Left menu: video titles
-- Right pane: extracted report, strategy, fact-check, and risks
+- **Strategies**: the video library, with a report, strategy, fact-check and risks for each title
+- **Backtest**: test a strategy with its own settings, broker costs and prop-firm rules
+- **Optimize**: try many settings on a saved report, see them as a heat map, then test your choice on hidden months
+- **Saved runs**: every finished backtest, with charts, trades, Monte Carlo, walk-forward, exports and comparison
+
+Results are studies of past data, not investment advice.
+
+## Set up once
+
+Needs Node.js and Python. It was built and tested with Python 3.14 on Windows.
+
+```bash
+npm install
+npm run engine:setup
+```
 
 ## Run
 
 ```bash
-npm install
-npm run dev
+npm start
 ```
+
+This starts the backtest engine and the dashboard. Open http://localhost:5173. Ctrl+C stops both.
+
+The engine listens on this computer only and has no login. Add one before moving it to a VPS.
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Engine and dashboard together |
+| `npm run dev` | Dashboard only; the library works, backtests do not |
+| `npm run engine` | Engine only, on port 8010 |
+| `npm run engine:test` | Engine tests |
+| `npm run build` | Type-check and build the dashboard |
+
+## Backtesting
+
+Strategies that can be tested now: **Revelio Turtle breakout** (S&P 500, Nasdaq 100, gold, silver, Bitcoin).
+
+**Data.** Yahoo Finance is the default: daily bars go back many years, 1h bars about two years, 5m to 30m bars about two months and 1m bars about one month. MetaTrader 5 works when the terminal is open and logged in on the same Windows computer; how far back it goes depends on the broker. Bars are saved in `engine/data`.
+
+**Fills.** The engine moves bar by bar and only sees finished bars and the current open. A gap fills at the open. When one bar touches both an entry and a stop, finer bars decide the order; without them the worse outcome counts.
+
+**Costs.** Broker presets are in `engine/backtester/presets/brokers.json` and prop-firm rules in `propfirms.json`, each with its sources and the date checked. Every value can be edited in the form. Slippage is always an estimate. Compare the presets with your own account, because brokers change them.
+
+**Prop-firm check.** It tests daily loss, maximum loss, open loss, targets and minimum days, and repeats the challenge from every month. The Quant Tekel presets apply the 1% limit on open losses from the firm's Terms. Clear that field if the firm confirms it does not apply to you. Monte Carlo leaves out challenge odds when an open-loss limit is set.
+
+**Optimize.** The last fifth of the report is hidden by default, and the search never reads it. The page counts every setting tried and every look at the hidden months, because both make a good result easier to get by luck. A search can hold up to 1,000 combinations, and settings with fewer than 30 trades are not ranked. "Best Sharpe ratio luck alone would give" is an estimate that treats settings as unrelated.
+
+**Saved runs** live in `engine/data/runs`. Copy that folder to back them up; Git ignores it.
+
+### Add a strategy
+
+1. Create a class in `engine/backtester/strategies/`, using `turtle.py` as the pattern. Its parameters become the form.
+2. Add it to `STRATEGIES` in `engine/backtester/strategies/__init__.py`.
+3. Add tests with trades calculated by hand in `engine/tests/`.
 
 ## Add more videos
 
