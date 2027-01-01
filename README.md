@@ -6,6 +6,7 @@ A local workbook for YouTube trading-strategy videos: a report on each video, an
 - **Backtest**: test a strategy with its own settings, broker costs and prop-firm rules
 - **Optimize**: try many settings on a saved report, see them as a heat map, then test your choice on hidden months
 - **Portfolio**: trade several saved reports in one account, with shared money and combined limits
+- **Paper trading**: continue a saved report or portfolio on live MetaTrader 5 prices, without placing orders
 - **Prop accounts**: simulate two ways of running prop-firm accounts, Golden Bullet and Revolving Door, next to plainer ones
 - **Saved runs**: every finished backtest, with charts, trades, Monte Carlo, walk-forward, exports and comparison
 
@@ -56,7 +57,9 @@ Strategies that can be tested now: **Revelio Turtle breakout** (S&P 500, Nasdaq 
 
 **Portfolio.** Up to eight saved reports run together over the dates they share, each with its own settings, bars and share of the account. Margin and limits cover the whole account: open risk in total and per kind of market, open trades in total and per market, and a daily loss stop. A trade that does not fit under a risk limit is made smaller, or skipped when less than half fits. Every report is also run alone, and once more without limits, so the page shows what sharing and the limits changed. Bars of different lengths share one clock: a trade inside a longer bar is booked when that bar ends. `engine/scripts/portfolio_check.py RUN_ID` replays a single report and compares every trade with the original. Portfolios are saved in `engine/data/portfolios`.
 
-**News dates.** Fair Pricing uses the jobs, CPI and PPI release dates in `engine/backtester/presets/us_news.json`, from the U.S. Bureau of Labor Statistics. They cover 2022 to 2026; add new dates there.
+**Paper trading.** A session takes a saved report or portfolio and runs the same strategy code on live MT5 prices. Nothing in the engine can send an order, and a test checks that. Every completed bar is saved once and never changed, and the bars are replayed from the session's start whenever a new one arrives. So a session catches up by itself after the app, MT5 or the computer was off. Recorded fills have to come out the same in every replay; if a strategy's code was changed in between, the session ends and keeps its record. Each fill is also compared with the first real broker quote that reached its price. The bar in progress is shown but not recorded. Limits: signals count when a bar is complete, early closes are not known in advance, and real orders would arrive a little later. `engine/scripts/paper_check.py RUN_ID` starts a report 15 days ago and compares every fill with a backtest. Sessions are saved in `engine/data/paper`.
+
+**News dates.** Fair Pricing uses the jobs, CPI and PPI release dates in `engine/backtester/presets/us_news.json`, from the U.S. Bureau of Labor Statistics. They cover 2022 to 2027; add new dates there. Check the 2027 dates now and then, because schedules can change.
 
 **Saved runs** live in `engine/data/runs`. Copy that folder to back them up; Git ignores it.
 

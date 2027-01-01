@@ -65,6 +65,7 @@ function EChart({ option, height, label }: { option: EChartsCoreOption; height: 
 
 const base = {
   animation: false,
+  useUTC: true, // dates arrive as UTC midnight, so they read the same in every time zone
   textStyle: { fontFamily: "'Segoe UI', system-ui, sans-serif", color: INK },
   grid: { left: 74, right: 18, top: 36, bottom: 30 },
 }

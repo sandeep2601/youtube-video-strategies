@@ -6,6 +6,7 @@ export type Route =
   | { page: 'backtest'; strategy?: string; from?: string; set?: string }
   | { page: 'optimize'; id?: string }
   | { page: 'portfolio'; id?: string; tab: string }
+  | { page: 'paper'; id?: string }
   | { page: 'accounts'; method: 'bullet' | 'door' }
   | { page: 'runs' }
   | { page: 'run'; id: string; tab: string }
@@ -19,6 +20,7 @@ export function parseRoute(hash: string): Route {
   }
   if (parts[0] === 'optimize') return { page: 'optimize', id: parts[1] }
   if (parts[0] === 'portfolio') return { page: 'portfolio', id: parts[1], tab: parts[2] ?? 'overview' }
+  if (parts[0] === 'paper') return { page: 'paper', id: parts[1] }
   if (parts[0] === 'accounts') return { page: 'accounts', method: parts[1] === 'door' ? 'door' : 'bullet' }
   if (parts[0] === 'runs' && parts[1]) return { page: 'run', id: parts[1], tab: parts[2] ?? 'overview' }
   if (parts[0] === 'runs') return { page: 'runs' }
@@ -62,6 +64,17 @@ export function useLoad<T>(load: () => Promise<T>, key: string): Loaded<T> {
   const reload = useCallback(() => setTurn((n) => n + 1), [])
   const current = state.key === key
   return { data: current ? state.data : null, error: current ? state.error : null, reload }
+}
+
+/** Loads like `useLoad` and again every few milliseconds while the page is visible. */
+export function useLive<T>(load: () => Promise<T>, key: string, every: number): Loaded<T> {
+  const loaded = useLoad(load, key)
+  const { reload } = loaded
+  useEffect(() => {
+    const timer = window.setInterval(() => !document.hidden && reload(), every)
+    return () => window.clearInterval(timer)
+  }, [every, reload])
+  return loaded
 }
 
 /** Starts a background job and follows it until it ends. */

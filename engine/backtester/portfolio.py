@@ -224,6 +224,15 @@ class PortfolioEngine(Engine):
 
     # ---------------------------------------------------------------- clock
     def run(self) -> RunResult:
+        self._play()
+        self._finish()
+        if self.eq["day"]:
+            for r, total in zip(self.results, self.booked, strict=True):
+                r[-1] = total
+        return self._result()
+
+    def _play(self, complete: dict[str, int] | None = None) -> None:
+        """Run every bar. With `complete`, bars from that number on have started but not ended yet."""
         keys = sorted(self.markets)
         self.strategy.start(self.ctx, keys)
         parts = []
@@ -231,9 +240,10 @@ class PortfolioEngine(Engine):
             m = self.markets[key]
             start, end = bar_times(m.bars, m.first)
             index = np.arange(m.first, len(m.bars))
-            parts += [(end, np.zeros(len(end), np.int8), np.full(len(end), k, np.int16), index),
+            n = len(end) if complete is None else max(0, complete[key] - m.first)
+            parts += [(end[:n], np.zeros(n, np.int8), np.full(n, k, np.int16), index[:n]),
                       (start, np.ones(len(start), np.int8), np.full(len(start), k, np.int16), index)]
-        when, phase, who, index = (np.concatenate([p[i] for p in parts]) for i in range(4))
+        when, phase, who, index = (np.concatenate([p[i] for p in parts]) for i in range(4))  # phase 0 ends bars, 1 starts them
         order = np.lexsort((who, phase, when))  # at one moment, ending bars come before starting ones
         when, phase, who, index = when[order], phase[order], who[order], index[order]
         edges = np.flatnonzero(np.r_[True, (np.diff(when) != 0) | (np.diff(phase) != 0)]) if len(when) else np.empty(0, np.int64)
@@ -247,10 +257,11 @@ class PortfolioEngine(Engine):
             cut = edges[lo:lo + 5001]
             base = int(cut[0])
             span = slice(base, int(cut[-1]))
-            names, bar, starts = who[span].tolist(), index[span].tolist(), phase[span].tolist()
+            names, bar, starts, times = who[span].tolist(), index[span].tolist(), phase[span].tolist(), when[span].tolist()
             marks = (cut - base).tolist()
             for a, b in zip(marks, marks[1:], strict=False):
                 active = [keys[k] for k in names[a:b]]
+                self.now = times[a]
                 if starts[a]:
                     for s, i in zip(active, bar[a:b], strict=True):
                         self.markets[s].i = i
@@ -258,11 +269,6 @@ class PortfolioEngine(Engine):
                         self._begin_bar(s)
                 else:
                     self._end_bars(active)
-        self._finish()
-        if self.eq["day"]:
-            for r, total in zip(self.results, self.booked, strict=True):
-                r[-1] = total
-        return self._result()
 
     def _end_bars(self, active: list[str]) -> None:
         for s in active:

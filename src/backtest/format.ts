@@ -34,6 +34,12 @@ export function tradeTime(ns: number, timeframe: string) {
   return timeframe === '1d' ? date.toISOString().slice(0, 10) : NEW_YORK.format(date).replace(',', '')
 }
 
+/** New York clock time as days since 1970, for charts that print their axis in UTC. */
+export function newYorkDays(ns: number) {
+  const ms = ns / 1_000_000
+  return (Date.parse(`${NEW_YORK.format(new Date(ms)).replace(', ', 'T')}Z`) + (ms % 60_000)) / 86_400_000
+}
+
 export const tone = (v: Num) => (v == null || v === 0 ? '' : v > 0 ? 'gain' : 'loss')
 
 const EXIT_NAMES: Record<string, string> = {

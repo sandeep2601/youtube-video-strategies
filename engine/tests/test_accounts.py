@@ -245,3 +245,14 @@ def test_presets_are_valid_terms():
     for firm in presets.prop_accounts():
         Terms(**firm["terms"])
         assert firm["sources"] and firm["bullet_rule"] and firm["door_rule"]
+
+
+def test_the_page_can_start_a_simulation(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from backtester import api
+    monkeypatch.setattr(api, "simulate", lambda *_: {"ok": 1})
+    c = TestClient(api.app)
+    firm = presets.prop_accounts()[0]
+    job = c.post("/api/accounts", json={"run_id": None, "terms": firm["terms"]})
+    assert job.status_code == 202, job.text

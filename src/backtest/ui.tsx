@@ -24,7 +24,7 @@ export function OfflineNotice({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-export function JobProgress({ job, onCancel }: { job: Job; onCancel: () => void }) {
+export function JobProgress({ job, onCancel }: { job: Job; onCancel?: () => void }) {
   const percent = Math.round(job.progress * 100)
   return (
     <div className="job">
@@ -39,9 +39,11 @@ export function JobProgress({ job, onCancel }: { job: Job; onCancel: () => void 
         <i style={{ width: `${percent}%` }} />
       </div>
       <span>{job.message}</span>
-      <button type="button" onClick={onCancel}>
-        Cancel
-      </button>
+      {onCancel && (
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      )}
     </div>
   )
 }

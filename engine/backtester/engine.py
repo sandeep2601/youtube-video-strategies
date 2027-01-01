@@ -170,8 +170,10 @@ class Context:
 
     def is_last_bar_of_day(self, symbol: str) -> bool:
         """Whether trading stops after this bar until the next trading day. Exchanges publish early closes in advance,
-        so this looks at the next bar's date and never at its prices."""
+        so this looks at the next bar's date and never at its prices. Live trading has no next bar and uses `Market.last`."""
         m = self._e.markets[symbol]
+        if m.last is not None:
+            return bool(m.last[m.i])
         return m.i + 1 < len(m.bars) and m.bars.day[m.i + 1] != m.bars.day[m.i]
 
     def instrument(self, symbol: str) -> Instrument:
@@ -234,6 +236,7 @@ class Market:
     end_request: tuple[str, bool] | None = None
     mark: float = float("nan")
     first: int = 0
+    last: np.ndarray | None = None  # live trading: whether each bar is expected to be its day's last
 
     def spread_at(self, i: int, use_data: bool) -> float:
         s = self.bars.spread[i]

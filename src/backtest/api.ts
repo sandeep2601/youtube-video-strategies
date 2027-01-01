@@ -498,6 +498,105 @@ export type PortfolioReport = {
   monte_carlo: MonteCarlo | null
 }
 
+export type PaperConfig = {
+  name: string
+  run_id: string | null
+  portfolio_id: string | null
+  capital: number
+  broker: string | null
+  prop_firm: string | null
+}
+
+export type PaperCard = {
+  id: string
+  created: string
+  name: string
+  status: 'running' | 'stopping' | 'stopped' | 'ended'
+  opened: number
+  message: string | null
+  capital: number
+  strategies: string[]
+  equity: number | null
+  open: number
+  trades: number
+  prop: 'passed' | 'failed' | 'open' | null
+}
+
+export type PaperSleeve = {
+  run_id: string
+  name: string
+  strategy: string
+  strategy_name: string
+  timeframe: string
+  markets: string[]
+  share_pct: number
+  trades: number
+  win_rate_pct: number | null
+  net_profit: number
+  refused: number
+  too_small: number
+  backtest: {
+    trades: number
+    per_week: number
+    unit: 'R' | '%'
+    win_rate_pct: number | null
+    average: number | null
+    own: number | null
+    low: number | null
+    high: number | null
+    verdict: 'inside' | 'below' | 'above' | null
+  }
+}
+
+export type PaperView = {
+  now: number
+  capital: number
+  equity: number
+  balance: number
+  day_start: number
+  margin: number
+  max_drawdown_pct: number
+  positions: {
+    trade: number
+    sleeve: number
+    symbol: string
+    side: number
+    lots: number
+    entry_ts: number
+    entry_price: number
+    stop: number | null
+    target: number | null
+    price: number
+    open_result: number
+    risk: number
+  }[]
+  orders: {
+    sleeve: number
+    symbol: string
+    side: number
+    kind: string
+    lots: number
+    level: number | null
+    stop: number | null
+    target: number | null
+    setup: string
+  }[]
+  /** `slip` is how much worse the real quotes were than the engine's prices, in dollars. */
+  trades: (PortfolioReport['trades'][number] & { closed: boolean; late: boolean; slip: number | null; setup: string })[]
+  sleeves: PaperSleeve[]
+  quotes: Record<string, { bid: number; ask: number; ts: number; fresh: boolean }>
+  curve: { ts: number[]; equity: number[] }
+  ticks: { trades: number; average: number | null }
+  prop: Pick<PropReport, 'firm' | 'rules' | 'check'> | null
+  ended?: string
+}
+
+export type PaperSession = PaperCard & {
+  start_day: string
+  setup: { limits: PortfolioLimits; broker_name: string; prop_firm: string | null; warnings: ['high' | 'medium' | 'info', string][] }
+  view: Partial<PaperView> | null
+}
+
 export type DataQuality = {
   symbol: string
   timeframe: string
@@ -619,6 +718,12 @@ export const api = {
   combine: (config: PortfolioConfig) => request<{ job: string }>('/portfolios', send('POST', config)),
   renamePortfolio: (id: string, name: string) => request(`/portfolios/${id}`, send('PATCH', { name })),
   removePortfolio: (id: string) => request(`/portfolios/${id}`, send('DELETE')),
+  paperSessions: () => request<PaperCard[]>('/paper'),
+  paperSession: (id: string) => request<PaperSession>(`/paper/${id}`),
+  startPaper: (config: PaperConfig) => request<{ job: string }>('/paper', send('POST', config)),
+  stopPaper: (id: string) => request(`/paper/${id}/stop`, send('POST')),
+  renamePaper: (id: string, name: string) => request(`/paper/${id}`, send('PATCH', { name })),
+  removePaper: (id: string) => request(`/paper/${id}`, send('DELETE')),
   /** The finished job carries the AccountsResult as JSON text. */
   accounts: (config: AccountsConfig) => request<{ job: string }>('/accounts', send('POST', config)),
   job: (id: string) => request<Job>(`/jobs/${id}`),

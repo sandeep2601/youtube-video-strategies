@@ -6,8 +6,9 @@ import json
 import logging
 import threading
 import uuid
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
@@ -21,16 +22,27 @@ from .accounts import AccountsConfig, simulate
 from .bars import iso_to_day
 from .data import MARKETS, SOURCES, YAHOO_LIMITS, BarStore, DataError, mt5_status
 from .optimize import OptimizeConfig, RevealConfig, optimize, reveal
-from .portfolio import PortfolioConfig, run_portfolio
+from .paper import PaperConfig, PaperDesk, PaperStore
+from .portfolio import Limits, PortfolioConfig, run_portfolio
 from .runs import PortfolioStore, RunNotFound, RunStore
 from .service import RunConfig, chart, load_bars, run_backtest, saved_result, trade_chart
 from .strategies import STRATEGIES
 from .walkforward import OBJECTIVES, WalkForwardConfig, walk_forward
 
 log = logging.getLogger("backtester")
-app = FastAPI(title="Strategy backtester")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    paper_desk.start()
+    yield
+    paper_desk.close()
+
+
+app = FastAPI(title="Strategy backtester", lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 bar_store, run_store, portfolio_store = BarStore(), RunStore(), PortfolioStore()
+paper_desk = PaperDesk(PaperStore())
 
 
 # -------------------------------------------------------------------- errors
@@ -316,7 +328,50 @@ def delete_portfolio(portfolio_id: str) -> dict[str, bool]:
     return {"ok": True}
 
 
-# -------------------------------------------------------------------- prop-firm accounts@app.post("/api/accounts", status_code=202)
+# -------------------------------------------------------------------- paper trading
+@app.post("/api/paper", status_code=202)
+def start_paper(cfg: PaperConfig) -> dict[str, str]:
+    if cfg.run_id:
+        report = run_store.load(cfg.run_id)
+        sources, limits, title = [(report, 1.0)], Limits(), report["name"]
+    else:
+        saved = portfolio_store.load(cfg.portfolio_id or "")
+        sources = [(run_store.load(s["run_id"]), s["share_pct"] / 100) for s in saved["config"]["sleeves"]]
+        limits, title = Limits(**saved["config"]["limits"]), saved["name"]
+    return {"job": jobs.start("paper", lambda note, cancel: paper_desk.open(cfg, sources, limits, title, note))}
+
+
+@app.get("/api/paper")
+def paper_sessions() -> list[dict[str, Any]]:
+    return paper_desk.list()
+
+
+@app.get("/api/paper/{session}")
+def paper_session(session: str) -> dict[str, Any]:
+    return paper_desk.show(session)
+
+
+@app.post("/api/paper/{session}/stop")
+def stop_paper(session: str) -> dict[str, bool]:
+    paper_desk.stop(session)
+    return {"ok": True}
+
+
+@app.patch("/api/paper/{session}")
+def rename_paper(session: str, body: Rename) -> dict[str, bool]:
+    paper_desk.store.session(session)
+    paper_desk.store.set(session, name=body.name.strip() or "Untitled session")
+    return {"ok": True}
+
+
+@app.delete("/api/paper/{session}")
+def delete_paper(session: str) -> dict[str, bool]:
+    paper_desk.delete(session)
+    return {"ok": True}
+
+
+# -------------------------------------------------------------------- prop-firm accounts
+@app.post("/api/accounts", status_code=202)
 def start_accounts(body: AccountsConfig) -> dict[str, str]:
     """Not tied to a run and quick to repeat, so the answer travels in the job instead of being saved."""
     report = run_store.load(body.run_id) if body.run_id else None

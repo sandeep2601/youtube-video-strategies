@@ -129,7 +129,7 @@ def test_value_area():
 
 
 def test_fed_days_are_separate_from_morning_news():
-    assert len(fed_days()) == 40 and iso_to_day("2026-10-28") in fed_days() and iso_to_day("2026-10-28") not in news_days()
+    assert len(fed_days()) == 48 and iso_to_day("2026-10-28") in fed_days() and iso_to_day("2026-10-28") not in news_days()
 
 
 def test_times_must_be_in_order():
