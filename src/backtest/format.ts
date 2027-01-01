@@ -38,6 +38,7 @@ export const tone = (v: Num) => (v == null || v === 0 ? '' : v > 0 ? 'gain' : 'l
 
 const EXIT_NAMES: Record<string, string> = {
   atr_stop: 'Fixed ATR stop',
+  daily_loss_stop: 'Daily loss stop',
   trailing_stop: 'Trailing stop',
   end_of_test: 'Test ended',
   below_stop_at_reopen: 'Below stop at reopen',

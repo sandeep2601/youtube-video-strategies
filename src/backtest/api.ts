@@ -416,7 +416,86 @@ export type PropReport = {
     pass_pct: number | null
     median_days_to_pass: number | null
     rows: { start: string; result: string; reason: string | null; days: number }[]
-  }
+  } | null
+}
+
+export type PortfolioLimits = Record<
+  'max_open_risk_pct' | 'max_class_risk_pct' | 'max_open_trades' | 'max_per_market' | 'daily_stop_pct',
+  number | null
+>
+
+export type PortfolioConfig = {
+  name: string
+  sleeves: { run_id: string; share_pct: number }[]
+  capital: number
+  start: string
+  end: string
+  broker: string | null
+  limits: PortfolioLimits
+  prop_firm: string | null
+}
+
+export type PortfolioCard = {
+  id: string
+  created: string
+  name: string
+  start: string
+  end: string
+  sleeves: string[]
+  card: Record<string, number | null>
+  prop: 'passed' | 'failed' | 'open' | null
+}
+
+export type Brief = {
+  net_profit: number
+  return_pct: number
+  max_drawdown_pct: number
+  sharpe: number | null
+  profit_factor: number | null
+  trades: number
+  expectancy_r: number | null
+}
+
+export type PortfolioSleeve = Omit<Brief, 'return_pct' | 'sharpe'> & {
+  run_id: string
+  name: string
+  strategy: string
+  strategy_name: string
+  timeframe: string
+  source: string
+  broker_name: string
+  markets: string[]
+  share_pct: number
+  win_rate_pct: number | null
+  refused: number
+  cut: number
+  margin_refused: number
+  too_small: number
+  alone: Brief
+  result: number[]
+}
+
+export type PortfolioReport = {
+  id: string
+  created: string
+  name: string
+  config: PortfolioConfig
+  summary: Summary
+  stats: Record<string, number>
+  equity: { day: number[]; equity: number[]; low: number[]; balance: number[] }
+  peaks: { risk_pct: number[]; margin_pct: number[]; open: number[] }
+  sleeves: PortfolioSleeve[]
+  separate: { equity: number[]; net_profit: number; max_drawdown_pct: number }
+  no_limits: (Brief & { equity: number[] }) | null
+  correlation: { weeks: number; matrix: (number | null)[][]; average: number | null; noise: number } | null
+  fall: { from: string; to: string; pct: number; amount: number; by: number[] } | null
+  trades: (Pick<
+    Trade,
+    'id' | 'symbol' | 'side' | 'lots' | 'entry_ts' | 'entry_price' | 'exit_ts' | 'exit_price' | 'exit_reason' | 'net' | 'r'
+  > & { sleeve: number })[]
+  warnings: Report['warnings']
+  prop: PropReport | null
+  monte_carlo: MonteCarlo | null
 }
 
 export type DataQuality = {
@@ -535,6 +614,11 @@ export const api = {
   optimize: (id: string, body: unknown) => request<{ job: string }>(`/runs/${id}/optimize`, send('POST', body)),
   reveal: (id: string, params: Record<string, number>) =>
     request<{ job: string }>(`/runs/${id}/optimize/reveal`, send('POST', { params })),
+  portfolios: () => request<PortfolioCard[]>('/portfolios'),
+  portfolio: (id: string) => request<PortfolioReport>(`/portfolios/${id}`),
+  combine: (config: PortfolioConfig) => request<{ job: string }>('/portfolios', send('POST', config)),
+  renamePortfolio: (id: string, name: string) => request(`/portfolios/${id}`, send('PATCH', { name })),
+  removePortfolio: (id: string) => request(`/portfolios/${id}`, send('DELETE')),
   /** The finished job carries the AccountsResult as JSON text. */
   accounts: (config: AccountsConfig) => request<{ job: string }>('/accounts', send('POST', config)),
   job: (id: string) => request<Job>(`/jobs/${id}`),

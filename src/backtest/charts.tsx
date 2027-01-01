@@ -75,19 +75,29 @@ const axis = {
 }
 
 const compact = (v: number) =>
-  `$${Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v)}`
+  `${v < 0 ? '−' : ''}$${Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(Math.abs(v))}`
 
 export type Curve = { name: string; days: number[]; values: number[]; color?: string }
 
-export function EquityChart({ curves, log, height = 300 }: { curves: Curve[]; log?: boolean; height?: number }) {
+export function EquityChart({
+  curves,
+  log,
+  height = 300,
+  percent = false,
+}: {
+  curves: Curve[]
+  log?: boolean
+  height?: number
+  percent?: boolean
+}) {
   // runs can cover different dates, so every curve is placed on one shared time axis
   const option = {
     ...base,
     color: COLORS,
-    legend: { top: 0, left: 0, icon: 'roundRect', itemHeight: 3, itemWidth: 16, textStyle: { color: INK } },
-    tooltip: { trigger: 'axis', valueFormatter: (v: number) => money(v) },
+    legend: { type: 'scroll', top: 0, left: 0, right: 0, icon: 'roundRect', itemHeight: 3, itemWidth: 16, textStyle: { color: INK } },
+    tooltip: { trigger: 'axis', valueFormatter: (v: number) => (percent ? pct(v) : money(v)) },
     xAxis: { type: 'time', ...axis, splitLine: { show: false } },
-    yAxis: { type: log ? 'log' : 'value', scale: true, ...axis, axisLabel: { color: INK, formatter: compact } },
+    yAxis: { type: log ? 'log' : 'value', scale: true, ...axis, axisLabel: { color: INK, formatter: percent ? '{value}%' : compact } },
     dataZoom: [{ type: 'inside', zoomOnMouseWheel: 'ctrl' }],
     series: curves.map((c) => ({
       name: c.name,
@@ -99,7 +109,7 @@ export function EquityChart({ curves, log, height = 300 }: { curves: Curve[]; lo
       data: c.days.map((d, i) => [d * 86_400_000, log ? Math.max(c.values[i], 1) : c.values[i]]),
     })),
   }
-  return <EChart option={option} height={height} label={`Equity over time: ${curves.map((c) => c.name).join(', ')}`} />
+  return <EChart option={option} height={height} label={`Over time: ${curves.map((c) => c.name).join(', ')}`} />
 }
 
 function belowPeak(days: number[], equity: number[], capital: number) {

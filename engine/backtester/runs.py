@@ -120,3 +120,49 @@ class RunStore:
     def attachment(self, run_id: str, name: str) -> dict[str, Any] | None:
         path = self.folder(run_id) / f"{name}.json"
         return json.loads(path.read_text("utf-8")) if path.exists() else None
+
+class PortfolioStore:
+    """Saved portfolio reports: one folder each, with the report and a small card for the list."""
+
+    def __init__(self, root: Path | None = None):
+        self.root = Path(root or DATA_ROOT) / "portfolios"
+        self.root.mkdir(parents=True, exist_ok=True)
+
+    def folder(self, portfolio_id: str) -> Path:
+        if not RUN_ID.match(portfolio_id) or not (self.root / portfolio_id).is_dir():
+            raise RunNotFound(portfolio_id)
+        return self.root / portfolio_id
+
+    def save(self, report: dict[str, Any]) -> str:
+        now = datetime.now(UTC)
+        new = f"{now:%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
+        name = report["config"].get("name") or " + ".join(dict.fromkeys(s["strategy_name"] for s in report["sleeves"]))
+        report = jsonable({**report, "id": new, "created": now.isoformat(timespec="seconds"), "name": name[:120]})
+        card = {k: report[k] for k in ("id", "created", "name")}
+        card.update(start=report["config"]["start"], end=report["config"]["end"], sleeves=[s["name"] for s in report["sleeves"]],
+                    card={k: report["summary"].get(k) for k in CARD}, prop=(report["prop"] or {}).get("check", {}).get("result"))
+        tmp = self.root / f".{new}"
+        tmp.mkdir()
+        self._write(tmp / "report.json", report)
+        self._write(tmp / "card.json", card)
+        tmp.rename(self.root / new)
+        return new
+
+    @staticmethod
+    def _write(path: Path, value: dict[str, Any]) -> None:
+        path.write_text(json.dumps(value, allow_nan=False), "utf-8")
+
+    def list(self) -> list[dict[str, Any]]:
+        cards = [p for p in self.root.glob("*/card.json") if RUN_ID.match(p.parent.name)]
+        return [json.loads(p.read_text("utf-8")) for p in sorted(cards, key=lambda p: p.parent.name, reverse=True)]
+
+    def load(self, portfolio_id: str) -> dict[str, Any]:
+        return json.loads((self.folder(portfolio_id) / "report.json").read_text("utf-8"))
+
+    def rename(self, portfolio_id: str, name: str) -> None:
+        for file in ("report.json", "card.json"):
+            path = self.folder(portfolio_id) / file
+            self._write(path, {**json.loads(path.read_text("utf-8")), "name": name})
+
+    def delete(self, portfolio_id: str) -> None:
+        shutil.rmtree(self.folder(portfolio_id))

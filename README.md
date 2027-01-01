@@ -5,6 +5,7 @@ A local workbook for YouTube trading-strategy videos: a report on each video, an
 - **Strategies**: the video library, with a report, strategy, fact-check and risks for each title
 - **Backtest**: test a strategy with its own settings, broker costs and prop-firm rules
 - **Optimize**: try many settings on a saved report, see them as a heat map, then test your choice on hidden months
+- **Portfolio**: trade several saved reports in one account, with shared money and combined limits
 - **Prop accounts**: simulate two ways of running prop-firm accounts, Golden Bullet and Revolving Door, next to plainer ones
 - **Saved runs**: every finished backtest, with charts, trades, Monte Carlo, walk-forward, exports and comparison
 
@@ -52,6 +53,8 @@ Strategies that can be tested now: **Revelio Turtle breakout** (S&P 500, Nasdaq 
 **Prop accounts.** Two videos teach how to size evaluations and rotate funded accounts, with no entries to backtest. The page takes its trades from a saved report or from a simple win rate and reward, and runs fees, phases, payouts and replacements over a year. Firm terms are in `engine/backtester/presets/propaccounts.json`, each with its sources, the date checked and what the firm's own rules say about the method. Only closed results count, so real failure odds are higher. `engine/scripts/prop_accounts_check.py` repeats the simulation with separate code. Results stay on the page and are not saved.
 
 **Optimize.** The last fifth of the report is hidden by default, and the search never reads it. The page counts every setting tried and every look at the hidden months, because both make a good result easier to get by luck. A search can hold up to 1,000 combinations, and settings with fewer than 30 trades are not ranked. "Best Sharpe ratio luck alone would give" is an estimate that treats settings as unrelated.
+
+**Portfolio.** Up to eight saved reports run together over the dates they share, each with its own settings, bars and share of the account. Margin and limits cover the whole account: open risk in total and per kind of market, open trades in total and per market, and a daily loss stop. A trade that does not fit under a risk limit is made smaller, or skipped when less than half fits. Every report is also run alone, and once more without limits, so the page shows what sharing and the limits changed. Bars of different lengths share one clock: a trade inside a longer bar is booked when that bar ends. `engine/scripts/portfolio_check.py RUN_ID` replays a single report and compares every trade with the original. Portfolios are saved in `engine/data/portfolios`.
 
 **News dates.** Fair Pricing uses the jobs, CPI and PPI release dates in `engine/backtester/presets/us_news.json`, from the U.S. Bureau of Labor Statistics. They cover 2022 to 2026; add new dates there.
 

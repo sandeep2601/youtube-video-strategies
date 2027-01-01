@@ -9,6 +9,8 @@ import './backtest/backtest.css'
 const BacktestPage = lazy(() => import('./backtest/BacktestPage'))
 const RunsPage = lazy(() => import('./backtest/RunsPage'))
 const OptimizePage = lazy(() => import('./backtest/OptimizePage'))
+const PortfolioPage = lazy(() => import('./backtest/PortfolioPage'))
+const PortfolioReportPage = lazy(() => import('./backtest/PortfolioReportPage'))
 const RunPage = lazy(() => import('./backtest/RunPage'))
 const AccountsPage = lazy(() => import('./backtest/AccountsPage'))
 
@@ -75,6 +77,7 @@ export default function App() {
         {link('#/', 'Strategies', route.page === 'library')}
         {link('#/backtest', 'Backtest', route.page === 'backtest')}
         {link('#/optimize', 'Optimize', route.page === 'optimize')}
+        {link('#/portfolio', 'Portfolio', route.page === 'portfolio')}
         {link('#/accounts/bullet', 'Prop accounts', route.page === 'accounts')}
         {link('#/runs', 'Saved runs', route.page === 'runs' || route.page === 'run')}
       </nav>
@@ -87,6 +90,8 @@ export default function App() {
           <Suspense fallback={<p className="loading">Loading…</p>}>
             {route.page === 'backtest' && <BacktestPage strategy={route.strategy} from={route.from} set={route.set} />}
             {route.page === 'optimize' && <OptimizePage id={route.id} />}
+            {route.page === 'portfolio' &&
+              (route.id ? <PortfolioReportPage id={route.id} tab={route.tab} /> : <PortfolioPage />)}
             {route.page === 'accounts' && <AccountsPage method={route.method} />}
             {route.page === 'runs' && <RunsPage />}
             {route.page === 'run' && <RunPage id={route.id} tab={route.tab} />}

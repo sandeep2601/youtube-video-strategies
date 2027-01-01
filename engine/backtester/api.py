@@ -21,7 +21,8 @@ from .accounts import AccountsConfig, simulate
 from .bars import iso_to_day
 from .data import MARKETS, SOURCES, YAHOO_LIMITS, BarStore, DataError, mt5_status
 from .optimize import OptimizeConfig, RevealConfig, optimize, reveal
-from .runs import RunNotFound, RunStore
+from .portfolio import PortfolioConfig, run_portfolio
+from .runs import PortfolioStore, RunNotFound, RunStore
 from .service import RunConfig, chart, load_bars, run_backtest, saved_result, trade_chart
 from .strategies import STRATEGIES
 from .walkforward import OBJECTIVES, WalkForwardConfig, walk_forward
@@ -29,7 +30,7 @@ from .walkforward import OBJECTIVES, WalkForwardConfig, walk_forward
 log = logging.getLogger("backtester")
 app = FastAPI(title="Strategy backtester")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
-bar_store, run_store = BarStore(), RunStore()
+bar_store, run_store, portfolio_store = BarStore(), RunStore(), PortfolioStore()
 
 
 # -------------------------------------------------------------------- errors
@@ -59,7 +60,7 @@ async def _data(_: Request, e: DataError):
 
 @app.exception_handler(RunNotFound)
 async def _missing(_: Request, e: RunNotFound):
-    return JSONResponse({"detail": "That run no longer exists."}, 404)
+    return JSONResponse({"detail": "That report no longer exists."}, 404)
 
 
 # -------------------------------------------------------------------- background jobs
@@ -276,8 +277,46 @@ def start_reveal(run_id: str, body: RevealConfig) -> dict[str, str]:
     return {"job": jobs.start("reveal", work)}
 
 
-# -------------------------------------------------------------------- prop-firm accounts
-@app.post("/api/accounts", status_code=202)
+# -------------------------------------------------------------------- portfolios
+@app.post("/api/portfolios", status_code=202)
+def start_portfolio(cfg: PortfolioConfig) -> dict[str, str]:
+    for s in cfg.sleeves:
+        run_store.folder(s.run_id)
+
+    def work(note, cancel):
+        loaded = []
+        for i, s in enumerate(cfg.sleeves):
+            note(0.05 * i / len(cfg.sleeves), "Loading the reports")
+            loaded.append((run_store.load(s.run_id), *run_data(s.run_id)))
+        report = run_portfolio(cfg, loaded, note, cancel)
+        return None if report is None else portfolio_store.save(report)
+
+    return {"job": jobs.start("portfolio", work)}
+
+
+@app.get("/api/portfolios")
+def portfolios() -> list[dict[str, Any]]:
+    return portfolio_store.list()
+
+
+@app.get("/api/portfolios/{portfolio_id}")
+def portfolio(portfolio_id: str) -> dict[str, Any]:
+    return portfolio_store.load(portfolio_id)
+
+
+@app.patch("/api/portfolios/{portfolio_id}")
+def rename_portfolio(portfolio_id: str, body: Rename) -> dict[str, bool]:
+    portfolio_store.rename(portfolio_id, body.name.strip() or "Untitled portfolio")
+    return {"ok": True}
+
+
+@app.delete("/api/portfolios/{portfolio_id}")
+def delete_portfolio(portfolio_id: str) -> dict[str, bool]:
+    portfolio_store.delete(portfolio_id)
+    return {"ok": True}
+
+
+# -------------------------------------------------------------------- prop-firm accounts@app.post("/api/accounts", status_code=202)
 def start_accounts(body: AccountsConfig) -> dict[str, str]:
     """Not tied to a run and quick to repeat, so the answer travels in the job instead of being saved."""
     report = run_store.load(body.run_id) if body.run_id else None

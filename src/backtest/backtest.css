@@ -1,6 +1,7 @@
 .app {
   height: 100vh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
 }
 
@@ -14,6 +15,7 @@
   gap: 6px;
   padding: 8px 20px;
   background: #151c27;
+  overflow-x: auto;
 }
 
 .app-nav a {
@@ -23,6 +25,7 @@
   font-weight: 600;
   padding: 7px 14px;
   border-radius: 8px;
+  white-space: nowrap;
 }
 
 .app-nav a:hover {
@@ -557,6 +560,20 @@ tr.selected {
   border-radius: 12px;
   padding: 4px 18px 18px;
   margin-top: 26px;
+}
+
+/* portfolio */
+.page table.matrix {
+  width: auto;
+}
+
+.page .matrix td,
+.page .matrix th.n {
+  min-width: 62px;
+}
+
+.saved-list {
+  margin-top: 48px;
 }
 
 @media (max-width: 900px) {

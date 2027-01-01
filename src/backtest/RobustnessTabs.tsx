@@ -95,12 +95,29 @@ export function MonteCarloTab({ report, onDone }: { report: Report; onDone: () =
         </button>
       </form>
       {error && <Notice level="high">{error}</Notice>}
-      {mc && <MonteCarloResult mc={mc} report={report} />}
+      {mc && (
+        <MonteCarloResult
+          mc={mc}
+          capital={report.config.capital}
+          trades={report.trades.length}
+          openLossRule={report.prop?.rules.floating_loss_pct != null}
+        />
+      )}
     </section>
   )
 }
 
-function MonteCarloResult({ mc, report }: { mc: MonteCarlo; report: Report }) {
+export function MonteCarloResult({
+  mc,
+  capital,
+  trades,
+  openLossRule,
+}: {
+  mc: MonteCarlo
+  capital: number
+  trades: number
+  openLossRule: boolean
+}) {
   return (
     <>
       <div className="stat-grid four">
@@ -116,7 +133,7 @@ function MonteCarloResult({ mc, report }: { mc: MonteCarlo; report: Report }) {
       <h3>
         Range of outcomes, {int(mc.runs)} simulations of {int(mc.sample_size)} {mc.fan.unit}s
       </h3>
-      <FanChart mc={mc} capital={report.config.capital} />
+      <FanChart mc={mc} capital={capital} />
       <div className="two">
         <div>
           <h3>Final equity</h3>
@@ -158,10 +175,10 @@ function MonteCarloResult({ mc, report }: { mc: MonteCarlo; report: Report }) {
         </tbody>
       </table>
       <p className="hint">
-        More simulations make these percentages steadier, but they all reuse the same {int(report.summary.trades)} trades.
+        More simulations make these percentages steadier, but they all reuse the same {int(trades)} trades.
         If the market changes in a way this period never saw, the real range is wider.
         {mc.method !== 'blocks' && ' Trades are placed one after another here, so overlapping positions are not captured.'}
-        {report.prop?.rules.floating_loss_pct != null &&
+        {openLossRule &&
           ' There are no challenge odds here, because simulated paths cannot show open losses. The Prop firm tab checks them.'}
         {mc.prop && ' The challenge odds use end-of-day equity, so real failure odds are higher.'}
       </p>

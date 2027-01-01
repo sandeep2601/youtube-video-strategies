@@ -14,7 +14,7 @@ from backtester import analytics, api, data, export
 from backtester.bars import iso_to_day
 from backtester.data import BarStore, server_to_utc
 from backtester.optimize import OptimizeConfig, RevealConfig, luck_sharpe, optimize, reveal, split
-from backtester.runs import RunStore
+from backtester.runs import PortfolioStore, RunStore
 from backtester.service import RunConfig, instruments, make_engine
 from backtester.walkforward import WalkForwardConfig, make_folds, walk_forward
 
@@ -287,6 +287,7 @@ def client(tmp_path, monkeypatch):
 
     monkeypatch.setattr(api, "bar_store", Fake(tmp_path))
     monkeypatch.setattr(api, "run_store", RunStore(tmp_path))
+    monkeypatch.setattr(api, "portfolio_store", PortfolioStore(tmp_path))
     return TestClient(api.app)
 
 
@@ -326,6 +327,29 @@ def test_full_journey(client):
     assert client.get(f"/api/runs/{rid}").json()["name"] == "Mine"
     assert client.delete(f"/api/runs/{rid}").status_code == 200
     assert client.get(f"/api/runs/{rid}").status_code == 404
+
+
+def test_portfolio_journey(client):
+    ids = []
+    for change in ({}, {"params": {"entry_days": 40}, "start": "2021-06-01"}):
+        job = finish(client, client.post("/api/backtests", json={**CFG, **change}).json()["job"])
+        assert job["status"] == "done", job
+        ids.append(job["result"])
+    body = {"sleeves": [{"run_id": r, "share_pct": 50} for r in ids], "limits": {"max_open_risk_pct": 2}, "prop_firm": "instantfunding-2phase"}
+    job = finish(client, client.post("/api/portfolios", json=body).json()["job"])
+    assert job["status"] == "done", job
+    report = client.get(f"/api/portfolios/{job['result']}").json()
+    assert report["config"]["start"] == "2021-06-01" and report["summary"]["trades"] == len(report["trades"]) > 5
+    assert {t["symbol"] for t in report["trades"]} <= set(CFG["markets"]) and {t["sleeve"] for t in report["trades"]} == {0, 1}
+    assert sum(s["net_profit"] for s in report["sleeves"]) == pytest.approx(report["summary"]["net_profit"])
+    assert max(report["peaks"]["open"]) >= 1 and report["no_limits"]["trades"] >= 5 and report["monte_carlo"]["runs"] == 10_000
+    assert len(report["separate"]["equity"]) == len(report["equity"]["day"]) == len(report["sleeves"][0]["result"])
+    assert client.get("/api/portfolios").json()[0]["sleeves"] == [s["name"] for s in report["sleeves"]]
+    assert client.patch(f"/api/portfolios/{report['id']}", json={"name": "Both"}).status_code == 200
+    assert client.get("/api/portfolios").json()[0]["name"] == client.get(f"/api/portfolios/{report['id']}").json()["name"] == "Both"
+    assert client.delete(f"/api/portfolios/{report['id']}").status_code == 200
+    assert client.get(f"/api/portfolios/{report['id']}").status_code == 404
+    assert client.post("/api/portfolios", json={"sleeves": [{"run_id": "20240101-000000-abcd", "share_pct": 50}]}).status_code == 404
 
 
 @pytest.mark.parametrize(("change", "text"), [

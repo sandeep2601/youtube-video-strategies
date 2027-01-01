@@ -274,6 +274,8 @@ class Engine:
         # "open" holds, per day, {trade id: [open result at the day's end or None once closed, worst open result]};
         # "moments" holds the same for single bars: the worst bar of the day for every group of trades open together
         self.closed_now: dict[int, float] = {}  # price result of positions closed since the last mark
+        self.open_now: dict[int, list[float | None]] = {}  # the last mark's open results and the margin in use
+        self.margin_now = 0.0
         self.ctx = Context(self)
         self.cancelled = False
 
@@ -528,8 +530,9 @@ class Engine:
             group, worst_of = tuple((k, v[0] is None) for k, v in moment.items()), q["moments"][-1]
             if group not in worst_of or sum(v[1] for v in moment.values()) < sum(v[1] for v in worst_of[group].values()):
                 worst_of[group] = moment
+        self.open_now, self.margin_now = open_now, 0.0
         if n_open:
-            used = self._margin_used()
+            used = self.margin_now = self._margin_used()
             if used > 0 and equity < used * self.stop_out_pct / 100:
                 self.stats["margin_stop_outs"] += 1
                 self.log("MARGIN_STOP_OUT", "", equity=round(equity, 2), margin=round(used, 2))
