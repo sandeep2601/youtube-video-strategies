@@ -50,6 +50,8 @@ const EXIT_NAMES: Record<string, string> = {
   stop: 'Stop',
   target: 'Target',
   breakeven: 'Breakeven stop',
+  line_break: 'Closed through the line',
+  trail: 'Trailing stop',
 }
 export const setupName = (setup: string) => words(setup).replace(/^./, (c) => c.toUpperCase())
 export const exitName = (reason: string) => EXIT_NAMES[reason] ?? words(reason)

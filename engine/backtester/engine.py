@@ -119,6 +119,12 @@ class Context:
         m = self._e.markets[symbol]
         return m.days, m.completed_days
 
+    def bars(self, symbol: str) -> tuple[Bars, int]:
+        """All of the market's bars, including those before the test starts, and how many are complete. Use values at
+        index < count only."""
+        m = self._e.markets[symbol]
+        return m.bars, m.done
+
     def completed_days(self, symbol: str) -> int:
         return self._e.markets[symbol].completed_days
 
@@ -219,6 +225,7 @@ class Market:
     days: Days
     detail: Bars | None = None
     i: int = -1
+    done: int = 0  # completed bars
     current_day: int = -1
     completed_days: int = 0
     state: State = field(default_factory=lambda: State(None, []))
@@ -299,12 +306,15 @@ class Engine:
                 self._close_at_end(s)
             self._mark(active)
             for s in active:
+                self.markets[s].done = self.markets[s].i + 1
+            for s in active:
                 self.strategy.on_bar_close(self.ctx, s)
         self._finish()
         return self._result()
 
     def _begin_bar(self, s: str) -> None:
         m = self.markets[s]
+        m.done = m.i
         day = int(m.bars.day[m.i])
         if math.isnan(m.mark):
             m.mark = float(m.bars.open[m.i])  # the first bar has no earlier close to value a position at

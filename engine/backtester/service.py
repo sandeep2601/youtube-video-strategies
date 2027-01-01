@@ -192,8 +192,8 @@ def warnings(cfg: RunConfig, bars: dict[str, Bars], result: RunResult, summary: 
     unsettled = result.stats.get("ambiguous_bars", 0) - result.stats.get("settled_by_detail", 0)
     if unsettled:
         add("info", f"On {unsettled} bars the order of the high and low was unknown and mattered. The worse outcome was used.")
-    if cfg.source == "yahoo" and {"XAUUSD", "XAGUSD"} & set(cfg.markets):
-        add("medium", "Gold and silver use Yahoo’s front futures contract, which jumps when it rolls to the next month. "
+    if cfg.source == "yahoo" and {"XAUUSD", "XAGUSD", "USOIL"} & set(cfg.markets):
+        add("medium", "Gold, silver and crude oil use Yahoo’s front futures contract, which jumps when it rolls to the next month. "
                       "Those jumps count as profit or loss here. MT5 spot data avoids this.")
     if cfg.source == "yahoo" and cfg.timeframe == "1d" and {"US500", "USTEC"} & set(cfg.markets):
         add("info", "Index levels use regular-hours highs and lows. A CFD that trades overnight can trigger on different days.")
@@ -256,7 +256,12 @@ def trade_chart(run_store: RunStore, run_id: str, trade_id: int, around: int = 1
     hi = min(len(b), max(int(np.searchsorted(b.ts, trade["exit_ts"], "right")) + around, lo + 1), lo + 6000)
     # levels need the whole trading day before the window
     first = int(np.searchsorted(b.day, b.day[lo], "left"))
-    lines = get_strategy(cfg.strategy)(cfg.params, cfg.timeframe).bar_lines(b.slice(first, hi))
+    strategy = get_strategy(cfg.strategy)(cfg.params, cfg.timeframe)
+    lines = strategy.trade_lines(b.slice(0, hi), trade)
+    if lines is None:
+        lines = strategy.bar_lines(b.slice(first, hi))
+    else:
+        first = 0
     times = (b.ts[lo:hi] // 1_000_000_000).tolist()
     if cfg.timeframe != "1d":
         times = _new_york(times)

@@ -129,6 +129,7 @@ const MARKET_NAMES: Record<string, string> = {
   USTEC: 'Nasdaq 100',
   XAUUSD: 'Gold',
   XAGUSD: 'Silver',
+  USOIL: 'Crude oil',
   BTCUSD: 'Bitcoin',
   ETHUSD: 'Ethereum',
 }
@@ -333,8 +334,8 @@ function Trades({ report, names }: { report: Report; names: Record<string, strin
   const [focus, setFocus] = useState<number | null>(null)
   const [sort, setSort] = useState<{ key: keyof Trade; down: boolean }>({ key: 'entry_ts', down: true })
   const whole = useLoad(() => api.chart(report.id, market), `${report.id}-${market}`)
-  // a long intraday run is drawn with daily bars, so a chosen trade gets its own chart with the run's real bars
-  const zoomed = focus !== null && whole.data !== undefined && whole.data?.timeframe !== report.config.timeframe
+  // an intraday trade gets its own chart: the run's real bars, and the levels that belong to that trade
+  const zoomed = focus !== null && report.config.timeframe !== '1d'
   const close = useLoad(
     () => (zoomed ? api.tradeChart(report.id, focus) : Promise.resolve(null)),
     `${report.id}-${zoomed ? focus : ''}`,

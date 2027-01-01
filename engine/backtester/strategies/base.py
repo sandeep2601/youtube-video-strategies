@@ -119,6 +119,11 @@ class Strategy:
         """Levels that change during the day, with one value per bar. Drawn when a single trade is shown."""
         return []
 
+    def trade_lines(self, bars: Bars, trade: dict[str, Any]) -> list[dict[str, Any]] | None:
+        """Lines that belong to one trade, with one value per bar. `bars` holds the run's bars from the first one, so a
+        line can start long before the trade. None means `bar_lines` is drawn instead."""
+        return None
+
 
 def minutes(hhmm: str) -> int:
     h, m = hhmm.split(":")
