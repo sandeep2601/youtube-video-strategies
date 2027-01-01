@@ -1,0 +1,106 @@
+[
+  {
+    "id": "fundednext-stellar-2step",
+    "firm": "FundedNext",
+    "program": "Stellar 2-Step, $100,000",
+    "checked": "2027-01-01",
+    "terms": {
+      "size": 100000,
+      "fee": 549.99,
+      "targets_pct": [8.0, 5.0],
+      "daily_loss_pct": 5.0,
+      "max_loss_pct": 10.0,
+      "min_days": 5,
+      "split_pct": 80.0,
+      "first_payout_days": 21,
+      "payout_days": 14,
+      "payout_cap_pct": null,
+      "good_days": 0,
+      "good_day_pct": 0.0,
+      "fee_refund": true
+    },
+    "max_funded": 3,
+    "risk_limit_eval_pct": null,
+    "risk_limit_funded_pct": 3.0,
+    "bullet_rule": "Names “all-in positions that risk the full or near-full daily loss limit on one or several trades” as gambling behaviour. No exact percentage is given for the challenge; funded accounts may risk 3% at most at any time.",
+    "door_rule": "Bans account rolling: “multiple evaluation accounts are purchased in quick succession, with some accounts being intentionally sacrificed while focusing on passing others”. Funded accounts are limited to $300,000 in total.",
+    "note": "These are the standard terms: 80% split, first payout after 21 days, then every 14. An on-demand version pays 90% once the account is up 2%, if no day makes more than 40% of the profit. In some countries the funded limit is $50,000.",
+    "unverified": [],
+    "sources": [
+      {"label": "Stellar 2-Step help article", "url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge"},
+      {"label": "Stellar plans and prices", "url": "https://fundednext.com/stellar-model"},
+      {"label": "What you cannot do", "url": "https://fundednext.com/general-rules/cfds/what-is-forbidden"},
+      {"label": "Prohibited trading strategies", "url": "https://help.fundednext.com/en/articles/8020351-what-are-the-restricted-prohibited-trading-strategies"},
+      {"label": "Risk limits on a funded account", "url": "https://help.fundednext.com/en/articles/14702245-what-are-the-risk-limits-on-a-fundednext-account"},
+      {"label": "How many accounts", "url": "https://help.fundednext.com/en/articles/8027523-how-many-accounts-can-i-have-with-fundednext"}
+    ]
+  },
+  {
+    "id": "quanttekel-two",
+    "firm": "Quant Tekel",
+    "program": "QT Two, $100,000",
+    "checked": "2027-01-01",
+    "terms": {
+      "size": 100000,
+      "fee": 550.0,
+      "targets_pct": [8.0, 5.0],
+      "daily_loss_pct": 4.0,
+      "max_loss_pct": 8.0,
+      "min_days": 4,
+      "split_pct": 80.0,
+      "first_payout_days": 14,
+      "payout_days": 14,
+      "payout_cap_pct": 5.0,
+      "good_days": 4,
+      "good_day_pct": 0.5,
+      "fee_refund": false
+    },
+    "max_funded": 3,
+    "risk_limit_eval_pct": 1.0,
+    "risk_limit_funded_pct": 1.0,
+    "bullet_rule": "Bans all-or-nothing trading: “risking all or most of the available loss limit on a single position or idea”, or exposure above 75% of the daily limit, which is 3% of the account. The Terms also cap the open loss at 1% in the evaluation, so a losing trade of 2% or more would close the account by itself.",
+    "door_rule": "No rule names account rolling. Funded accounts are limited to $300,000 in total, and at that limit the same market may not be traded on several funded accounts at once, which copy trading the accounts would do.",
+    "note": "A payout needs four days of at least +0.5% in its 14-day cycle, and profit above 5% is removed. The fee is not refunded. The simulation leaves out the 1% open-loss limit, so a trade risking 1% or more looks safer here than it is.",
+    "unverified": ["fee"],
+    "sources": [
+      {"label": "QT Funded Terms, clauses 13 to 15 and Schedule 2", "url": "https://qtfunded.quanttekel.com/terms-of-service.html"},
+      {"label": "QT Funded FAQ", "url": "https://qtfunded.quanttekel.com/faq.html"},
+      {"label": "List price of $550, from a third-party page", "url": "https://propfirmbridge.com/education/qt-funded-pricing-fees-account-types-sizes"}
+    ]
+  },
+  {
+    "id": "ftmo-2step",
+    "firm": "FTMO",
+    "program": "2-Step, $100,000",
+    "checked": "2027-01-01",
+    "terms": {
+      "size": 100000,
+      "fee": 572.0,
+      "targets_pct": [10.0, 5.0],
+      "daily_loss_pct": 5.0,
+      "max_loss_pct": 10.0,
+      "min_days": 4,
+      "split_pct": 80.0,
+      "first_payout_days": 14,
+      "payout_days": 14,
+      "payout_cap_pct": null,
+      "good_days": 0,
+      "good_day_pct": 0.0,
+      "fee_refund": true
+    },
+    "max_funded": 4,
+    "risk_limit_eval_pct": null,
+    "risk_limit_funded_pct": null,
+    "bullet_rule": "Lists overleveraging, overexposure and one-sided bets as forbidden, and asks traders to avoid “substantially larger position sizes” than in their other trades. No percentage is given.",
+    "door_rule": "Lists account rolling as forbidden. All accounts together, challenges included, are limited to $400,000 per trader or strategy.",
+    "note": "The list price is €540, about $572; the firm converts it at checkout and has also advertised €439. The fee comes back with the first payout.",
+    "unverified": ["fee", "split_pct"],
+    "sources": [
+      {"label": "Trading objectives", "url": "https://ftmo.com/en/trading-objectives/"},
+      {"label": "Forbidden trading practices", "url": "https://ftmo.com/en/forbidden-trading-practices/"},
+      {"label": "How many accounts", "url": "https://ftmo.com/en/faq/how-many-accounts-can-i-have/"},
+      {"label": "Is the entry fee refunded", "url": "https://ftmo.com/en/faq/is-the-entry-fee-refunded/"},
+      {"label": "Prices in euros, from a third-party page", "url": "https://bestprops.com/ftmo-pricing-and-fees/"}
+    ]
+  }
+]

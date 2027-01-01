@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import threading
 import uuid
@@ -16,6 +17,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import analytics, export, presets
+from .accounts import AccountsConfig, simulate
 from .bars import iso_to_day
 from .data import MARKETS, SOURCES, YAHOO_LIMITS, BarStore, DataError, mt5_status
 from .optimize import OptimizeConfig, RevealConfig, optimize, reveal
@@ -118,6 +120,7 @@ def meta() -> dict[str, Any]:
             "markets": [{"symbol": m.symbol, "name": m.name, "asset_class": m.asset_class} for m in MARKETS.values()],
             "sources": [{"id": k, "name": v} for k, v in SOURCES.items()],
             "yahoo_days": {k: v[0] for k, v in YAHOO_LIMITS.items()}, "brokers": presets.brokers(), "prop_firms": presets.prop_firms(),
+            "prop_accounts": presets.prop_accounts(),
             "objectives": [{"id": k, "name": v} for k, v in OBJECTIVES.items()]}
 
 
@@ -271,6 +274,19 @@ def start_reveal(run_id: str, body: RevealConfig) -> dict[str, str]:
         return run_id
 
     return {"job": jobs.start("reveal", work)}
+
+
+# -------------------------------------------------------------------- prop-firm accounts
+@app.post("/api/accounts", status_code=202)
+def start_accounts(body: AccountsConfig) -> dict[str, str]:
+    """Not tied to a run and quick to repeat, so the answer travels in the job instead of being saved."""
+    report = run_store.load(body.run_id) if body.run_id else None
+
+    def work(note, cancel):
+        out = simulate(body, report, note, cancel)
+        return None if out is None else json.dumps(out, allow_nan=False)
+
+    return {"job": jobs.start("accounts", work)}
 
 
 @app.get("/api/runs/{run_id}/export")

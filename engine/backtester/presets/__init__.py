@@ -25,6 +25,12 @@ def prop_firms() -> list[dict[str, Any]]:
     return firms
 
 
+@lru_cache
+def prop_accounts() -> list[dict[str, Any]]:
+    """Whole-account terms (fee, every phase, payouts) for the account simulator. `prop_firms` holds phase 1 rules only."""
+    return json.loads((HERE / "propaccounts.json").read_text("utf-8"))
+
+
 def broker(broker_id: str) -> dict[str, Any]:
     for b in brokers():
         if b["id"] == broker_id:

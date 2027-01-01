@@ -91,6 +91,120 @@ export type PropFirm = {
   sources: { label: string; url: string }[]
 }
 
+export type AccountTerms = {
+  size: number
+  fee: number
+  targets_pct: number[]
+  daily_loss_pct: number
+  max_loss_pct: number
+  min_days: number
+  split_pct: number
+  first_payout_days: number
+  payout_days: number
+  payout_cap_pct: number | null
+  good_days: number
+  good_day_pct: number
+  fee_refund: boolean
+}
+
+export type AccountFirm = {
+  id: string
+  firm: string
+  program: string
+  checked: string
+  terms: AccountTerms
+  max_funded: number
+  risk_limit_eval_pct: number | null
+  risk_limit_funded_pct: number | null
+  bullet_rule: string
+  door_rule: string
+  note: string
+  unverified: string[]
+  sources: { label: string; url: string }[]
+}
+
+export type AccountPlan = {
+  accounts: number
+  pipeline: number
+  stagger: boolean
+  on_weeks: number
+  off_weeks: number
+  payout_pct: number
+  rest_weeks: number
+  drop_pct: number | null
+  funded_risk_pct: number
+  budget: number
+  weeks: number
+}
+
+export type AccountsConfig = {
+  run_id: string | null
+  model: { win_rate_pct: number; reward: number; trades_per_week: number; cost_r: number }
+  terms: AccountTerms
+  bullet: { kind: 'bullet'; risk_pct: number; full_win_r: number | null; wins_to_pass: number }
+  plan: AccountPlan
+  paths: number
+}
+
+export type EvaluationResult = {
+  key: 'bullet' | 'large' | 'small'
+  phase1_pct: number
+  pass_pct: number
+  fail_pct: number
+  open_pct: number
+  fail_daily_pct: number
+  margin_pct: number
+  median_days: number | null
+  average_trades: number
+  fee_per_funded: number | null
+}
+
+export type AccountResult = {
+  key: 'door' | 'together' | 'keep' | 'steady' | 'single'
+  net: Percentiles & { mean: number }
+  margin: number
+  loss_pct: number
+  broke_pct: number
+  no_payout_pct: number
+  fees: number
+  paid: number
+  refunds: number
+  bought: number
+  funded: number
+  payouts: number
+  lost: number
+  dropped: number
+  out_of_pocket: { p50: number; p95: number }
+  refusal_pct: number | null
+  fan: MonteCarlo['fan']
+}
+
+export type AccountsResult = {
+  config: AccountsConfig & { bullet: { full_win_r: number } }
+  trader: {
+    name: string | null
+    expectancy_r: number
+    win_rate_pct: number
+    average_win_r: number | null
+    trades_per_week: number
+    trades: number | null
+    weeks: number | null
+  }
+  evaluations: EvaluationResult[]
+  no_edge_pct: number
+  ladder: {
+    trade: number
+    balance: number
+    risk: number
+    risk_pct: number
+    limited: boolean
+    after_win: number
+    after_loss: number
+    fails: boolean
+  }[][]
+  accounts: AccountResult[]
+}
+
 export type Meta = {
   strategies: StrategyMeta[]
   markets: { symbol: string; name: string; asset_class: string }[]
@@ -98,6 +212,7 @@ export type Meta = {
   yahoo_days: Record<string, number | null>
   brokers: Broker[]
   prop_firms: PropFirm[]
+  prop_accounts: AccountFirm[]
   objectives: { id: string; name: string }[]
 }
 
@@ -420,6 +535,8 @@ export const api = {
   optimize: (id: string, body: unknown) => request<{ job: string }>(`/runs/${id}/optimize`, send('POST', body)),
   reveal: (id: string, params: Record<string, number>) =>
     request<{ job: string }>(`/runs/${id}/optimize/reveal`, send('POST', { params })),
+  /** The finished job carries the AccountsResult as JSON text. */
+  accounts: (config: AccountsConfig) => request<{ job: string }>('/accounts', send('POST', config)),
   job: (id: string) => request<Job>(`/jobs/${id}`),
   cancel: (id: string) => request<Job>(`/jobs/${id}/cancel`, send('POST')),
   exportUrl: (id: string, format: 'html' | 'xlsx' | 'csv') => `/api/runs/${id}/export?format=${format}`,

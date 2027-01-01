@@ -10,6 +10,10 @@ const BacktestPage = lazy(() => import('./backtest/BacktestPage'))
 const RunsPage = lazy(() => import('./backtest/RunsPage'))
 const OptimizePage = lazy(() => import('./backtest/OptimizePage'))
 const RunPage = lazy(() => import('./backtest/RunPage'))
+const AccountsPage = lazy(() => import('./backtest/AccountsPage'))
+
+/** Videos that teach how to run prop-firm accounts; they have no entries to backtest. */
+const ACCOUNT_METHODS: Record<string, string> = { '4R6yZ1BGakM': 'bullet', '8FXbZRS4Gq4': 'door' }
 
 const STORAGE_KEY = 'youtube-video-strategies-pending'
 const MENU_KEY = 'youtube-video-strategies-menu-collapsed'
@@ -71,6 +75,7 @@ export default function App() {
         {link('#/', 'Strategies', route.page === 'library')}
         {link('#/backtest', 'Backtest', route.page === 'backtest')}
         {link('#/optimize', 'Optimize', route.page === 'optimize')}
+        {link('#/accounts/bullet', 'Prop accounts', route.page === 'accounts')}
         {link('#/runs', 'Saved runs', route.page === 'runs' || route.page === 'run')}
       </nav>
       {/* stays mounted so the open report is still there after visiting another page */}
@@ -82,6 +87,7 @@ export default function App() {
           <Suspense fallback={<p className="loading">Loading…</p>}>
             {route.page === 'backtest' && <BacktestPage strategy={route.strategy} from={route.from} set={route.set} />}
             {route.page === 'optimize' && <OptimizePage id={route.id} />}
+            {route.page === 'accounts' && <AccountsPage method={route.method} />}
             {route.page === 'runs' && <RunsPage />}
             {route.page === 'run' && <RunPage id={route.id} tab={route.tab} />}
           </Suspense>
@@ -327,6 +333,11 @@ function ReportView({
         {testable && (
           <a className="backtest-link" href={`#/backtest/${testable.slug}`}>
             Backtest this strategy
+          </a>
+        )}
+        {ACCOUNT_METHODS[video.id] && (
+          <a className="backtest-link" href={`#/accounts/${ACCOUNT_METHODS[video.id]}`}>
+            Simulate this method
           </a>
         )}
       </header>

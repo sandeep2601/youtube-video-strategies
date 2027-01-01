@@ -5,6 +5,7 @@ export type Route =
   | { page: 'library' }
   | { page: 'backtest'; strategy?: string; from?: string; set?: string }
   | { page: 'optimize'; id?: string }
+  | { page: 'accounts'; method: 'bullet' | 'door' }
   | { page: 'runs' }
   | { page: 'run'; id: string; tab: string }
 
@@ -16,6 +17,7 @@ export function parseRoute(hash: string): Route {
     return { page: 'backtest', strategy: parts[1], from: params.get('from') ?? undefined, set: params.get('set') ?? undefined }
   }
   if (parts[0] === 'optimize') return { page: 'optimize', id: parts[1] }
+  if (parts[0] === 'accounts') return { page: 'accounts', method: parts[1] === 'door' ? 'door' : 'bullet' }
   if (parts[0] === 'runs' && parts[1]) return { page: 'run', id: parts[1], tab: parts[2] ?? 'overview' }
   if (parts[0] === 'runs') return { page: 'runs' }
   return { page: 'library' }

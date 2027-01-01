@@ -134,7 +134,7 @@ export function DrawdownChart({ days, equity, capital }: { days: number[]; equit
   return <EChart option={option} height={180} label="Drawdown over time" />
 }
 
-export function FanChart({ mc, capital }: { mc: MonteCarlo; capital: number }) {
+export function FanChart({ mc, capital }: { mc: Pick<MonteCarlo, 'fan'>; capital: number }) {
   const { fan } = mc
   const line = (key: 'p5' | 'p25' | 'p50' | 'p75' | 'p95', name: string, color: string, width: number, dash = false) => ({
     name,
@@ -144,7 +144,8 @@ export function FanChart({ mc, capital }: { mc: MonteCarlo; capital: number }) {
     itemStyle: { color },
     data: fan.x.map((x, i) => [x, fan[key][i]]),
   })
-  const wide = Math.max(...fan.p95) / Math.min(...fan.p5) > 8
+  const low = Math.min(...fan.p5)
+  const wide = low > 0 && Math.max(...fan.p95) / low > 8
   const option = {
     ...base,
     legend: { top: 0, left: 0, icon: 'roundRect', itemHeight: 3, itemWidth: 16, textStyle: { color: INK } },

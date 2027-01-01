@@ -5,6 +5,7 @@ A local workbook for YouTube trading-strategy videos: a report on each video, an
 - **Strategies**: the video library, with a report, strategy, fact-check and risks for each title
 - **Backtest**: test a strategy with its own settings, broker costs and prop-firm rules
 - **Optimize**: try many settings on a saved report, see them as a heat map, then test your choice on hidden months
+- **Prop accounts**: simulate two ways of running prop-firm accounts, Golden Bullet and Revolving Door, next to plainer ones
 - **Saved runs**: every finished backtest, with charts, trades, Monte Carlo, walk-forward, exports and comparison
 
 Results are studies of past data, not investment advice.
@@ -26,7 +27,7 @@ npm start
 
 This starts the backtest engine and the dashboard. Open http://localhost:5173. Ctrl+C stops both.
 
-The engine listens on this computer only and has no login. Add one before moving it to a VPS.
+The engine listens on this computer only and has no login. Add one before moving it to a VPS. Set `ENGINE_URL` to point the dashboard at an engine on another port.
 
 | Command | What it does |
 | --- | --- |
@@ -47,6 +48,8 @@ Strategies that can be tested now: **Revelio Turtle breakout** (S&P 500, Nasdaq 
 **Costs.** Broker presets are in `engine/backtester/presets/brokers.json` and prop-firm rules in `propfirms.json`, each with its sources and the date checked. The Quant Tekel costs were read from a live terminal. Every value can be edited in the form. Slippage is always an estimate. Compare the presets with your own account, because brokers change them.
 
 **Prop-firm check.** It tests daily loss, maximum loss, open loss, targets and minimum days, and repeats the challenge from every month. The open-loss limit adds up positions open in the same bar. The Quant Tekel presets apply the 1% limit on open losses from the firm's Terms. Clear that field if the firm confirms it does not apply to you. Monte Carlo leaves out challenge odds when an open-loss limit is set.
+
+**Prop accounts.** Two videos teach how to size evaluations and rotate funded accounts, with no entries to backtest. The page takes its trades from a saved report or from a simple win rate and reward, and runs fees, phases, payouts and replacements over a year. Firm terms are in `engine/backtester/presets/propaccounts.json`, each with its sources, the date checked and what the firm's own rules say about the method. Only closed results count, so real failure odds are higher. `engine/scripts/prop_accounts_check.py` repeats the simulation with separate code. Results stay on the page and are not saved.
 
 **Optimize.** The last fifth of the report is hidden by default, and the search never reads it. The page counts every setting tried and every look at the hidden months, because both make a good result easier to get by luck. A search can hold up to 1,000 combinations, and settings with fewer than 30 trades are not ranked. "Best Sharpe ratio luck alone would give" is an estimate that treats settings as unrelated.
 
