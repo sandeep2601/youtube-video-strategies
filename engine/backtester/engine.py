@@ -153,6 +153,11 @@ class Context:
         b, i = self._e.markets[symbol].bars, self._e.markets[symbol].i
         return float(b.open[i]), float(b.high[i]), float(b.low[i]), float(b.close[i])
 
+    def volume(self, symbol: str) -> float:
+        """Volume of the bar that just completed. Call it from `on_bar_close` only."""
+        m = self._e.markets[symbol]
+        return float(m.bars.volume[m.i])
+
     def minute(self, symbol: str) -> int:
         m = self._e.markets[symbol]
         return int(m.bars.minute[m.i])

@@ -54,6 +54,12 @@ def news_days() -> frozenset[int]:
     return frozenset(iso_to_day(d) for kind in ("jobs", "cpi", "ppi") for d in n[kind])
 
 
+@lru_cache
+def fed_days() -> frozenset[int]:
+    """Days on which the Federal Reserve announces its rate decision, at 2:00 p.m. New York."""
+    return frozenset(iso_to_day(d) for d in _news()["fed"])
+
+
 def news_coverage() -> tuple[int, int]:
     n = _news()
     return iso_to_day(n["from"]), iso_to_day(n["to"])
