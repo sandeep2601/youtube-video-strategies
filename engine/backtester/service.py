@@ -171,8 +171,8 @@ def warnings(cfg: RunConfig, bars: dict[str, Bars], result: RunResult, summary: 
         add("high", f"{missed} trades were skipped because their size was below the broker’s minimum lot. "
                     "A larger account, a larger position setting or a smaller contract would take them.")
     if result.stats.get("SIZE_CUT"):
-        add("medium", f"{result.stats['SIZE_CUT']} orders were made smaller than planned because the account’s leverage could not "
-                      "carry the full size. Those trades risked less than the setting says.")
+        add("medium", f"Orders made smaller than planned: {result.stats['SIZE_CUT']}. The account’s leverage could not carry their full size, "
+                      "so they risked less than the setting says.")
     if result.stats.get("margin_rejections"):
         add("medium", f"Orders rejected for insufficient margin: {result.stats['margin_rejections']}.")
         last, end = max((t.exit_day for t in result.trades), default=start), iso_to_day(cfg.end.isoformat())

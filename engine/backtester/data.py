@@ -36,6 +36,8 @@ MARKETS = {m.symbol: m for m in (
                "Yahoo daily bars are the cash index in regular hours; Yahoo intraday bars are the futures contract."),
     MarketInfo("USTEC", "Nasdaq 100", "index", "^NDX", "NQ=F", ("USTEC", "NAS100", "US100", "NDX100", "USTECH100"),
                "Yahoo daily bars are the cash index in regular hours; Yahoo intraday bars are the futures contract."),
+    MarketInfo("GER40", "DAX 40", "index", "^GDAXI", "^GDAXI", ("DE40", "GER40", "DE30", "GER30", "DAX40", "GDAXI"),
+               "Priced in euros. Yahoo bars are the cash index in Frankfurt hours."),
     MarketInfo("XAUUSD", "Gold", "metal", "GC=F", "GC=F", ("XAUUSD", "GOLD"),
                "Yahoo data is the front futures contract. Prices jump when the contract rolls."),
     MarketInfo("XAGUSD", "Silver", "metal", "SI=F", "SI=F", ("XAGUSD", "SILVER"),

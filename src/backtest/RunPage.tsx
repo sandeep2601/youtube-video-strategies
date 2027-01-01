@@ -127,6 +127,7 @@ function RunReport({ report, tab, onChange }: { report: Report; tab: string; onC
 const MARKET_NAMES: Record<string, string> = {
   US500: 'S&P 500',
   USTEC: 'Nasdaq 100',
+  GER40: 'DAX 40',
   XAUUSD: 'Gold',
   XAGUSD: 'Silver',
   USOIL: 'Crude oil',
